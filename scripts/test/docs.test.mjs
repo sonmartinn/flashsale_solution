@@ -63,3 +63,46 @@ test("runbook Redis giữ sale đóng cho tới lần kiểm tra sạch", () => 
   assert.match(read("README.md"), /docs\/redis-recovery\.md/u);
   assert.match(read("docs/analysis.md"), /\(redis-recovery\.md\)/u);
 });
+
+test("README có lệnh thật, trạng thái nền tảng và ba smoke check", () => {
+  const readme = read("README.md");
+  assertInOrder(readme, [
+    "## Khởi động nhanh",
+    "## Cài đặt và chạy thủ công từ bản clone sạch",
+    "### Kiểm tra nhanh sau khi khởi động",
+    "## Chạy thí nghiệm",
+    "## Kết quả và tài liệu",
+    "## Xử lý nhanh",
+  ], "README");
+  for (const value of [
+    "powershell -ExecutionPolicy Bypass -File scripts\\start.ps1",
+    "./scripts/start.sh",
+    "127.0.0.1:27018",
+    "chưa chạy thử runtime trên macOS",
+    "http://localhost:5173",
+    "http://localhost:5000/api/health",
+    "sale mẫu xuất hiện",
+    "npm run start:test",
+    "npm run e1",
+    "npm run e2",
+    "npm run e3",
+    "npm run e4",
+    "Không đo trên `npm run dev`",
+  ]) assert.ok(readme.includes(value), `README thiếu “${value}”`);
+  assertInOrder(readme, ["### Kiểm tra nhanh sau khi khởi động", "http://localhost:5173",
+    "http://localhost:5000/api/health", "HTTP 200", '"mongo": true', '"redis": true', "sale mẫu xuất hiện"], "ba bước xác nhận");
+  for (const workspace of ["backend", "frontend", "loadtest"]) {
+    assert.ok(readme.includes(`npm ci --prefix ${workspace}`));
+  }
+  assert.match(readme, /5000 hoặc 5173 bận: không tự kill/u);
+  assert.match(readme, /27018 hoặc 6379 xung đột/u);
+});
+
+test("mọi script được nêu trong README đều có trong manifest", () => {
+  for (const script of ["dev", "start:test", "seed", "reconcile"]) assertPackageScript("backend/package.json", script);
+  assertPackageScript("frontend/package.json", "dev");
+  for (const script of ["e1", "e2", "e3", "e4"]) assertPackageScript("loadtest/package.json", script);
+  for (const path of ["scripts/start.ps1", "scripts/stop.ps1", "scripts/start.sh", "scripts/stop.sh"]) {
+    assert.ok(existsSync(resolve(repositoryRoot, path)), `thiếu ${path}`);
+  }
+});

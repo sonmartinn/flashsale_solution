@@ -30,6 +30,41 @@
 .read-error { margin-block: var(--s-5); }
 .legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-5); }
 .legal a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Bảng kết quả E2 giữ cùng mép .wrap với phần còn lại của ứng dụng. */
+.legal .results-link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 59%, var(--ink));
+  text-underline-offset: 0.25em;
+}
+.results > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+.results :is(h1, h2, p) { margin: 0; }
+.results h2 { font-size: var(--t-h2); }
+.results__source { font-size: var(--t-small); font-weight: 500; }
+.results__lead { font-size: var(--t-lead); max-width: 64ch; font-variant-numeric: tabular-nums; }
+.results__method { max-width: 74ch; overflow-wrap: anywhere; }
+.results__phase { display: grid; justify-items: start; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+.results__phase + .results__phase { margin-top: var(--s-6); }
+.results__toggle { min-height: 44px; }
+.results__problem { display: grid; gap: var(--s-4); justify-items: start; }
+.results__problem > :first-child { color: #a32121; }
+.results__table {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--p-surface);
+  font-variant-numeric: tabular-nums;
+}
+.results__table:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.results__table table { width: 100%; min-width: 33rem; border-collapse: collapse; }
+.results__table caption { font-weight: 500; text-align: left; padding: var(--s-3) var(--s-4); }
+.results__table :is(th, td) {
+  padding: var(--s-2) var(--s-4);
+  text-align: right;
+  white-space: nowrap;
+  border-top: 1px solid var(--line);
+}
+.results__table :is(th, td):nth-child(-n + 2) { text-align: left; }
 .closing__cta.close--type { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-7); }
 .closing__cta h2 { font-size: var(--t-h1); max-width: 12ch; }
 .closing__cta .btn--xl { width: 100%; min-height: 96px; }

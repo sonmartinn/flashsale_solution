@@ -105,3 +105,81 @@ test("--check chỉ đọc; --write có thể chạy lại và giữ nguyên byt
   assert.equal(await readFile(dataModule, "utf8"), original);
   assert.equal(await readFile(analysisFile, "utf8"), generated);
 });
+
+const reportFile = new URL("../../docs/analysis.md", import.meta.url);
+const report = await readFile(reportFile, "utf8");
+
+async function officialRows(name) {
+  return parseCsv(await readFile(new URL(`../../loadtest/results/${name}.csv`, import.meta.url), "utf8"));
+}
+
+test("báo cáo đối chiếu E1 và E3 với từng lượt chính thức", async () => {
+  const [e1, e3] = await Promise.all([officialRows("e1"), officialRows("e3")]);
+  assert.equal(e1.length, 15);
+  assert.equal(e3.length, 10);
+  assert.ok([...e1, ...e3].every((row) => row.status === "PASS" && !/smoke/i.test(row.note)));
+  const v0 = e1.filter((row) => row.mode === "v0").sort((a, b) => Number(a.run) - Number(b.run));
+  assert.equal(v0.length, 5);
+  assert.ok(report.includes(v0.map((row) => row.oversold).join(", ")));
+  assert.ok(e1.every((row) => row.totalQty === "100" && row.users === "1000"));
+  for (const mode of ["v1", "v2"]) {
+    const correctness = e1.filter((row) => row.mode === mode);
+    const duplicate = e3.filter((row) => row.mode === mode);
+    assert.equal(correctness.length, 5);
+    assert.equal(duplicate.length, 5);
+    assert.ok(correctness.every((row) => row.orders === "100" && row.distinctUsers === "100" && row.finalStock === "0" && row.oversold === "0"));
+    assert.ok(duplicate.every((row) => row.requests === "10" && row.s201 === "1" && row.userOrders === "1" &&
+      row.s409AlreadyBought === "9" && row.finalStock === "99" && row.expectedStock === "99" && row.stockLeak === "false"));
+  }
+  for (const claim of ["100 đơn của 100 người khác nhau", "**10 yêu cầu**", "**1** phản hồi thành công",
+    "**9** từ chối mua trùng", "**1** đơn", "**99**", "`stockLeak=false`"]) assert.ok(report.includes(claim), claim);
+});
+
+test("câu dẫn và mức chênh lệch E2 khớp các trung vị đã sinh", () => {
+  const { results } = aggregateOfficialE2(parseCsv(officialCsv));
+  const [v1, v2] = results.filter(({ phase, connections }) => phase === "sold_out" && connections === 300);
+  const claim = (row) => `**${row.rps.toFixed(2)} req/s**, p50 **${row.p50Ms.toFixed(2)} ms** và p95 **${row.p95Ms.toFixed(2)} ms**`;
+  assert.ok(report.includes(`V2 đạt ${claim(v2)}, còn V1 đạt ${claim(v1)}`));
+  const ratio = (v2.rps / v1.rps).toFixed(2).replace(".", ",");
+  assert.ok(report.includes(`**${ratio} lần** V1`));
+});
+
+test("báo cáo khớp đơn, lỗi và lệch E4 trước và sau repair", async () => {
+  const e4 = await officialRows("e4");
+  assert.equal(e4.length, 1);
+  const [run] = e4;
+  assert.equal(run.session, "20261113T161142Z-94ab");
+  assert.equal(run.status, "PASS");
+  assert.equal(run.reconcile, "drift");
+  assert.equal(run.fixApplied, "yes");
+  assert.equal(run.reconcileAfterFix, "clean");
+  assert.ok(report.includes(`**${run.ordersAfter} đơn** và **${run.s5xx} phản hồi 5xx**`));
+  assert.ok(report.includes(`**${Number(run.redisBuyersAfter) - Number(run.ordersAfter)} buyer**`));
+  assert.ok(report.includes(`**${run.driftUnits} đơn vị tồn kho**`));
+  assert.match(report, /ngắt MongoDB .+ Redis vẫn hoạt động/);
+});
+
+test("báo cáo công bố phương pháp, giới hạn, rủi ro và lý do chọn NoSQL", async () => {
+  const headings = [...report.matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
+  assert.deepEqual(headings.map((heading) => heading.split(" — ")[0]), [
+    "Phương pháp", "Câu hỏi 1", "Câu hỏi 2", "Câu hỏi 3", "Vì sao chọn Redis và MongoDB?", "Giới hạn kết luận",
+  ]);
+  const required = [
+    "10.0.26300", "i7-11370H", "8 CPU logic", "15,70 GiB", "v24.22.1", "maxPoolSize=100",
+    "bỏ qua xác minh JWT", "cùng một máy", "Docker Desktop", "so sánh tương đối", "WR-01", "WR-02", "WR-04",
+    "hết hàng giả", "Node dừng sau Lua", "appendfsync everysec", "khoảng 1 giây", "ngoài E11000",
+    "totalQty+1", "autoResendUnfulfilledCommands", "mọi lượt mua dùng đúng mode", "stock:<saleId>",
+    "buyers:<saleId>", "document", "nguồn dữ liệu gốc", "attributes", "HTTP 5xx, lỗi kết nối và timeout",
+  ];
+  for (const needle of required) assert.ok(report.includes(needle), needle);
+  for (const pattern of [/V2 luôn nhanh hơn/i, /chịu tải production/i, /an toàn trong mọi tình huống/i]) {
+    assert.doesNotMatch(report, pattern);
+  }
+  const links = [...report.matchAll(/\]\(([^()]+)\)/g)].map(([, href]) => href);
+  assert.deepEqual(links, [
+    "../loadtest/results/e1.csv", "../loadtest/results/e2.csv", "../loadtest/results/e3.csv",
+    "../loadtest/results/e4.csv", "images/e2-v1-v2.svg", "redis-recovery.md",
+  ]);
+  // Runbook thuộc plan 05-02. Các liên kết được kiểm tra tồn tại ở plan đó.
+  for (const link of links.slice(0, -1)) await readFile(new URL(link, reportFile));
+});

@@ -3,8 +3,21 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { E2_RESULTS, isCompleteE2Aggregate } from "../src/data/e2-results.ts";
 import { hasCompleteResults, soldOutComparison } from "../src/services/results-state.ts";
+import * as resultsState from "../src/services/results-state.ts";
 
 const source = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+
+test("[results-page] Biểu đồ thông lượng còn hàng dùng đúng từng trung vị V1 và V2", () => {
+  const selector = Reflect.get(resultsState, "selectChartPoints");
+  assert.equal(typeof selector, "function", "Trang kết quả cần selector biểu đồ từ aggregate");
+  const points = selector(E2_RESULTS, "in_stock", "rps");
+  assert.deepEqual(points, [100, 300, 500].map((connections) => ({
+    connections,
+    v1: E2_RESULTS.find((row) => row.phase === "in_stock" && row.mode === "v1" && row.connections === connections)?.rps,
+    v2: E2_RESULTS.find((row) => row.phase === "in_stock" && row.mode === "v2" && row.connections === connections)?.rps,
+  })));
+  assert.match(source("pages/ResultsPage.tsx"), /selectChartPoints\(rows, phase, metric\.field\)/);
+});
 
 test("[results-page] App khai báo route công khai với lazy, fallback và boundary", () => {
   const app = source("App.tsx");

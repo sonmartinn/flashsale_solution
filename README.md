@@ -18,3 +18,5 @@ Script Windows đã chạy bộ kiểm thử fixture và nghiệm thu trên bả
 Script Bash đã qua `bash -n`, kiểm tra tương thích Bash 3.2 và fixture vòng đời trên Linux (WSL). Cặp script này vẫn chưa chạy thử trên macOS.
 
 Script dev không dùng để đo tải. Đo tải theo [loadtest/README.md](loadtest/README.md) với `npm run start:test`.
+
+Sau sự cố Redis ở sale V2, theo [runbook phục hồi Redis](docs/redis-recovery.md) trước khi dùng quy trình mở sale đã được phê duyệt.

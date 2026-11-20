@@ -16,31 +16,31 @@ Phase 05 hoàn thiện README cho bản clone sạch, tài liệu kết quả E1
 
 ### README
 
-- **D-01** — Mở đầu bằng lệnh khởi động và dừng cho Windows và macOS. Đặt các bước cài đặt và chạy thủ công ngay sau đó để người vừa clone có thể làm theo từ đầu. Nêu rõ cặp script Bash chưa chạy thử trên macOS.
-- **D-02** — Ghi các bước chuẩn bị, `npm run start:test` và lệnh chạy từng thí nghiệm E1–E4 với cấu hình mặc định. Liên kết tới `loadtest/README.md` để tra tham số, quy trình đo và cách đọc CSV.
-- **D-03** — Kết thúc phần khởi động bằng ba kiểm tra nhanh. Mở trang chủ, kiểm tra `/api/health` và xác nhận đợt sale mẫu đã xuất hiện.
-- **D-04** — Ghi cách kiểm tra nhanh khi Docker chưa chạy, cổng bị chiếm hoặc MongoDB dùng sai cổng. Địa chỉ MongoDB của dự án là `127.0.0.1:27018`. Dẫn sang `scripts/README.md` để tra log và các lỗi khác.
+- **D-01:** Mở đầu bằng lệnh khởi động và dừng cho Windows và macOS. Đặt các bước cài đặt và chạy thủ công ngay sau đó để người vừa clone có thể làm theo từ đầu. Nêu rõ cặp script Bash chưa chạy thử trên macOS.
+- **D-02:** Ghi các bước chuẩn bị, `npm run start:test` và lệnh chạy từng thí nghiệm E1–E4 với cấu hình mặc định. Liên kết tới `loadtest/README.md` để tra tham số, quy trình đo và cách đọc CSV.
+- **D-03:** Kết thúc phần khởi động bằng ba kiểm tra nhanh. Mở trang chủ, kiểm tra `/api/health` và xác nhận đợt sale mẫu đã xuất hiện.
+- **D-04:** Ghi cách kiểm tra nhanh khi Docker chưa chạy, cổng bị chiếm hoặc MongoDB dùng sai cổng. Địa chỉ MongoDB của dự án là `127.0.0.1:27018`. Dẫn sang `scripts/README.md` để tra log và các lỗi khác.
 
 ### Biểu đồ V1–V2 trên web
 
-- **D-05** — Đặt liên kết «Kết quả thí nghiệm» ở chân trang cạnh thông tin dự án.
-- **D-06** — Hiển thị hai phần trên cùng trang, một phần cho giai đoạn còn hàng và một phần cho giai đoạn hết hàng. Dùng Recharts, nạp lười và lấy số liệu từ CSV E2 đã commit.
-- **D-07** — Dưới biểu đồ mỗi phần, đặt nút «Xem số liệu» để mở bảng thông lượng, p50 và p95 theo mức kết nối.
-- **D-08** — Mở đầu bằng một nhận xét so sánh V1–V2 có số liệu, nêu rõ giai đoạn đo và số kết nối.
+- **D-05:** Đặt liên kết «Kết quả thí nghiệm» ở chân trang cạnh thông tin dự án.
+- **D-06:** Hiển thị hai phần trên cùng trang, một phần cho giai đoạn còn hàng và một phần cho giai đoạn hết hàng. Dùng Recharts, nạp lười và lấy số liệu từ CSV E2 đã commit.
+- **D-07:** Dưới biểu đồ mỗi phần, đặt nút «Xem số liệu» để mở bảng thông lượng, p50 và p95 theo mức kết nối.
+- **D-08:** Mở đầu bằng một nhận xét so sánh V1–V2 có số liệu, nêu rõ giai đoạn đo và số kết nối.
 
 ### Báo cáo
 
-- **D-09** — Tổ chức phần kết quả theo ba câu hỏi nghiên cứu ở SPECS §2. Dùng số liệu chính thức của E1–E4 làm bằng chứng cho từng câu trả lời.
-- **D-10** — Dùng một hình E2 độc lập với trang web, có ô riêng cho thông lượng, p50 và p95, phân biệt giai đoạn còn hàng với hết hàng.
-- **D-11** — Phần văn bản nêu xu hướng từng giai đoạn và mức tải có chênh lệch đáng chú ý. Bảng giữ số liệu của cả ba mức 100, 300 và 500 kết nối.
-- **D-12** — Đặt mục phương pháp trước phần kết quả. Ghi cấu hình máy, `maxPoolSize` và việc chế độ test bỏ qua chi phí JWT. Nêu rõ server và bộ bắn tải chạy chung một máy, MongoDB và Redis đi qua mạng Docker Desktop, và số liệu chỉ dùng để so sánh tương đối.
+- **D-09:** Tổ chức phần kết quả theo ba câu hỏi nghiên cứu ở SPECS §2. Dùng số liệu chính thức của E1–E4 làm bằng chứng cho từng câu trả lời.
+- **D-10:** Dùng một hình E2 độc lập với trang web, có ô riêng cho thông lượng, p50 và p95, phân biệt giai đoạn còn hàng với hết hàng.
+- **D-11:** Phần văn bản nêu xu hướng từng giai đoạn và mức tải có chênh lệch đáng chú ý. Bảng giữ số liệu của cả ba mức 100, 300 và 500 kết nối.
+- **D-12:** Đặt mục phương pháp trước phần kết quả. Ghi cấu hình máy, `maxPoolSize` và việc chế độ test bỏ qua chi phí JWT. Nêu rõ server và bộ bắn tải chạy chung một máy, MongoDB và Redis đi qua mạng Docker Desktop, và số liệu chỉ dùng để so sánh tương đối.
 
 ### Quy trình phục hồi Redis
 
-- **D-13** — Viết tài liệu riêng trong `docs/` và đặt liên kết từ README và bài phân tích.
-- **D-14** — Đặt checklist và điều kiện mở lại sale ở đầu. Sau đó ghi lệnh và cách đọc kết quả cho từng bước. Giữ sale V2 đóng, đợi các lượt mua đang chạy kết thúc, kiểm tra Redis và đối soát theo ID đợt sale. Chạy `reconcile --fix` rồi kiểm tra lại sạch trước khi mở bán, theo SPECS §8 và hợp đồng CLI.
-- **D-15** — Minh họa hai kết quả theo thông báo thực của CLI, một trường hợp còn lệch trước khi sửa và một kết quả sạch sau khi sửa.
-- **D-16** — Nếu kiểm tra lại vẫn còn lệch, giữ sale đóng. Lưu ID đợt sale và đầu ra đối soát trước và sau khi sửa để bàn giao.
+- **D-13:** Viết tài liệu riêng trong `docs/` và đặt liên kết từ README và bài phân tích.
+- **D-14:** Đặt checklist và điều kiện mở lại sale ở đầu. Sau đó ghi lệnh và cách đọc kết quả cho từng bước. Giữ sale V2 đóng, đợi các lượt mua đang chạy kết thúc, kiểm tra Redis và đối soát theo ID đợt sale. Chạy `reconcile --fix` rồi kiểm tra lại sạch trước khi mở bán, theo SPECS §8 và hợp đồng CLI.
+- **D-15:** Minh họa hai kết quả theo thông báo thực của CLI, một trường hợp còn lệch trước khi sửa và một kết quả sạch sau khi sửa.
+- **D-16:** Nếu kiểm tra lại vẫn còn lệch, giữ sale đóng. Lưu ID đợt sale và đầu ra đối soát trước và sau khi sửa để bàn giao.
 
 ### Quyết định từ các phase trước
 

@@ -7,6 +7,8 @@
 <user_constraints>
 ## User Constraints (from CONTEXT.md)
 
+Khi lập kế hoạch, đã đối chiếu lại 16 quyết định với `05-CONTEXT.md` sau khi chuẩn hóa nhãn để GSD đọc được. Nội dung các quyết định và kết luận nghiên cứu giữ nguyên.
+
 ### Locked Decisions
 
 #### README

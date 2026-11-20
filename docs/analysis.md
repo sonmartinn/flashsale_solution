@@ -48,7 +48,7 @@ E4 cố ý ngắt MongoDB giữa đợt sale V2 trong khi Redis vẫn hoạt đ�
 - **WR-02 — ioredis gửi lại lệnh chưa nhận phản hồi.** `autoResendUnfulfilledCommands` mặc định bật. Khi kết nối lại, có thể gửi lại một lệnh `EVALSHA` mua hoặc `INCRBY` hoàn kho. E4 không kiểm tra trường hợp Redis mất kết nối đúng thời điểm gửi lệnh.
 - **WR-04 — Trộn mode giữa hai kho.** `?mode=` khác `sale.mode` có thể cho phép mua từ hai bộ đếm kho riêng. Bảo đảm tính đúng đòi hỏi mọi lượt mua dùng đúng mode của sale.
 
-Khi Redis gặp sự cố, giữ sale đóng và đợi các lượt mua đang xử lý kết thúc. Reconcile tính lại tồn kho và tập người mua từ đơn đã ghi trong MongoDB. Chỉ mở lại sau khi lần kiểm tra cuối xác nhận `KHỚP`. Xem [quy trình phục hồi Redis](redis-recovery.md).
+Khi Redis gặp sự cố, giữ sale đóng và đợi các lượt mua đang xử lý kết thúc. Reconcile tính lại tồn kho và tập người mua từ đơn đã ghi trong MongoDB. Chỉ mở lại sau khi lần kiểm tra cuối xác nhận `KHỚP`. Xem [runbook phục hồi Redis](redis-recovery.md).
 
 ## Vì sao chọn Redis và MongoDB?
 

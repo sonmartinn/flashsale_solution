@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { E2_RESULTS, isCompleteE2Aggregate } from "../src/data/e2-results.ts";
+import { hasCompleteResults, soldOutComparison } from "../src/services/results-state.ts";
 
 const source = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
 
@@ -22,8 +23,7 @@ test("[results-page] Liên kết ở footer và đánh dấu trang hiện tại"
   assert.match(layout, /to="\/ket-qua-thi-nghiem" aria-current=\{location\.pathname === "\/ket-qua-thi-nghiem" \? "page" : undefined\}>Kết quả thí nghiệm/);
 });
 
-test("[results-page] Chỉ hiển thị đủ 12 nhóm hợp lệ", async () => {
-  const { hasCompleteResults } = await import("../src/pages/ResultsPage.tsx");
+test("[results-page] Chỉ hiển thị đủ 12 nhóm hợp lệ", () => {
   assert.equal(E2_RESULTS.length, 12);
   assert.ok(E2_RESULTS.every(isCompleteE2Aggregate));
   assert.ok(hasCompleteResults(E2_RESULTS));
@@ -39,8 +39,7 @@ test("[results-page] Chỉ hiển thị đủ 12 nhóm hợp lệ", async () => 
   for (const rows of invalid) assert.equal(hasCompleteResults(rows), false);
 });
 
-test("[results-page] Nhận xét lấy trung vị tại sold_out/300 và dùng định dạng vi-VN", async () => {
-  const { soldOutComparison } = await import("../src/pages/ResultsPage.tsx");
+test("[results-page] Nhận xét lấy trung vị tại sold_out/300 và dùng định dạng vi-VN", () => {
   assert.equal(soldOutComparison(E2_RESULTS), "Ở giai đoạn hết hàng với 300 kết nối, V2 đạt 4.044,73 req/s, p50 64,51 ms và p95 113,36 ms, còn V1 đạt 1.740,42 req/s, p50 164,78 ms và p95 222,79 ms.");
   const changed = E2_RESULTS.map((row) => row.connections === 300 && row.phase === "sold_out" && row.mode === "v2" ? { ...row, rps: 42 } : row);
   assert.match(soldOutComparison(changed), /V2 đạt 42,00 req\/s/);

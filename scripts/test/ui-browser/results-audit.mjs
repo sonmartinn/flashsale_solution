@@ -135,16 +135,6 @@ async function build() {
   assert.equal(status, 0, "Build frontend thất bại");
 }
 
-async function tasteGate(url) {
-  const relativeGate = ".agents/skills/design-taste-frontend/scripts/gate.mjs";
-  const script = [join(root, relativeGate), join(root, "../../..", relativeGate)].find(existsSync);
-  assert.ok(script, "Thiếu design-taste-frontend trong .agents/skills");
-  const profile = join(root, ".taste-skill", "chrome-0405-results-gate");
-  const setup = await run(process.execPath, [script, "--start", url, "--kind", "product",
-    "--category", "kết quả thí nghiệm E2", "--primary", "Xem số liệu"]);
-  return setup || await run(process.execPath, [script, url, "--profile", profile]);
-}
-
 const plotSelector = ".results__chart-plot svg.recharts-surface";
 
 async function viewportSnapshot(browser) {
@@ -451,13 +441,12 @@ async function audit(server, chunk, smokeOnly) {
 }
 
 const [mode, ...extra] = process.argv.slice(2);
-assert.ok(extra.length === 0 && [undefined, "--smoke", "--taste-gate"].includes(mode),
-  "Cách chạy: node scripts/test/ui-browser/results-audit.mjs [--smoke|--taste-gate]");
+assert.ok(extra.length === 0 && [undefined, "--smoke"].includes(mode),
+  "Cách chạy: node scripts/test/ui-browser/results-audit.mjs [--smoke]");
 await build();
 const server = await serve();
 try {
-  if (mode === "--taste-gate") process.exitCode = await tasteGate(server.url + route);
-  else await audit(server, getRouteAsset(), mode === "--smoke");
+  await audit(server, getRouteAsset(), mode === "--smoke");
 } finally {
   await server.close();
 }

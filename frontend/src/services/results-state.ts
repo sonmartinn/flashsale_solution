@@ -1,9 +1,25 @@
-import { E2_CONNECTIONS, E2_MODES, E2_PHASES, isCompleteE2Aggregate, type E2Aggregate } from "../data/e2-results.ts";
+import { E2_CONNECTIONS, E2_MODES, E2_PHASES, isCompleteE2Aggregate, type E2Aggregate, type E2Phase } from "../data/e2-results.ts";
 
 const number = new Intl.NumberFormat("vi-VN", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+
+export type E2Metric = "rps" | "p50Ms" | "p95Ms";
+
+export function selectPhaseRows(rows: readonly E2Aggregate[], phase: E2Phase): E2Aggregate[] {
+  return rows.filter((row) => row.phase === phase)
+    .sort((a, b) => a.connections - b.connections || E2_MODES.indexOf(a.mode) - E2_MODES.indexOf(b.mode));
+}
+
+export function selectChartPoints(rows: readonly E2Aggregate[], phase: E2Phase, metric: E2Metric) {
+  const phaseRows = selectPhaseRows(rows, phase);
+  return E2_CONNECTIONS.flatMap((connections) => {
+    const v1 = phaseRows.find((row) => row.connections === connections && row.mode === "v1");
+    const v2 = phaseRows.find((row) => row.connections === connections && row.mode === "v2");
+    return v1 && v2 ? [{ connections, v1: v1[metric], v2: v2[metric] }] : [];
+  });
+}
 
 export function formatResultNumber(value: number): string {
   return number.format(value);
@@ -27,7 +43,7 @@ export function hasCompleteResults(rows: readonly E2Aggregate[]): boolean {
 }
 
 export function soldOutComparison(rows: readonly E2Aggregate[]): string {
-  const comparison = rows.filter((row) => row.phase === "sold_out" && row.connections === 300);
+  const comparison = selectPhaseRows(rows, "sold_out").filter((row) => row.connections === 300);
   const v1 = comparison.find((row) => row.mode === "v1");
   const v2 = comparison.find((row) => row.mode === "v2");
   if (!v1 || !v2) return "";

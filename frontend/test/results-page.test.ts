@@ -1,10 +1,40 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { E2_RESULTS, isCompleteE2Aggregate } from "../src/data/e2-results.ts";
-import { hasCompleteResults, soldOutComparison } from "../src/services/results-state.ts";
+import { E2_CONNECTIONS, E2_PHASES, E2_RESULTS, isCompleteE2Aggregate } from "../src/data/e2-results.ts";
+import { hasCompleteResults, selectChartPoints, selectPhaseRows, soldOutComparison } from "../src/services/results-state.ts";
 
 const source = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
+
+test("[results-page] Sáu biểu đồ và hai bảng dùng cùng các trung vị V1/V2", () => {
+  for (const phase of E2_PHASES) {
+    const table = selectPhaseRows(E2_RESULTS, phase);
+    assert.equal(table.length, 6);
+    for (const metric of ["rps", "p50Ms", "p95Ms"] as const) {
+      const points = selectChartPoints(E2_RESULTS, phase, metric);
+      assert.deepEqual(points.map((point) => point.connections), E2_CONNECTIONS);
+      for (const [index, point] of points.entries()) {
+        const [v1, v2] = table.slice(index * 2, index * 2 + 2);
+        assert.equal(v1.mode, "v1");
+        assert.equal(v2.mode, "v2");
+        assert.equal(v1.connections, point.connections);
+        assert.equal(v2.connections, point.connections);
+        assert.equal(point.v1, v1[metric]);
+        assert.equal(point.v2, v2[metric]);
+      }
+    }
+  }
+  const page = source("pages/ResultsPage.tsx");
+  assert.match(page, /selectChartPoints\(rows, phase, metric\.field\)/);
+  assert.match(page, /selectPhaseRows\(rows, phase\)/);
+  assert.match(page, /soldOutComparison\(E2_RESULTS\)/);
+  assert.match(page, /E2_PHASES\.map\([\s\S]*rows=\{E2_RESULTS\}/);
+  assert.match(page, /metrics\.map\([\s\S]*<MetricChart/);
+  assert.match(page, /formatResultNumber\(point\[item\.mode\]\)/);
+  for (const metric of ["rps", "p50Ms", "p95Ms"]) {
+    assert.ok(page.includes(`formatResultNumber(row.${metric})`));
+  }
+});
 
 test("[results-page] App khai báo route công khai với lazy, fallback và boundary", () => {
   const app = source("App.tsx");

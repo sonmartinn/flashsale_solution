@@ -40,12 +40,59 @@
 }
 .results > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
 .results :is(h1, h2, p) { margin: 0; }
-.results h2 { font-size: var(--t-h2); }
+.results h2 { font-size: 24px; font-weight: 400; line-height: 1.1; }
 .results__source { font-size: var(--t-small); font-weight: 500; }
 .results__lead { font-size: var(--t-lead); max-width: 64ch; font-variant-numeric: tabular-nums; }
 .results__method { max-width: 74ch; overflow-wrap: anywhere; }
 .results__phase { display: grid; justify-items: start; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 .results__phase + .results__phase { margin-top: var(--s-6); }
+.results__charts {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+}
+.results__chart {
+  width: 100%;
+  min-width: 0;
+  padding: var(--s-5);
+  border-radius: var(--r-sm);
+  background: var(--p-surface);
+}
+.results__chart h3 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.1; }
+.results__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: 0;
+  margin: var(--s-3) 0;
+  list-style: none;
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.results__legend li { display: flex; align-items: center; gap: var(--s-2); }
+.results__chart-plot {
+  height: 320px;
+  min-width: 0;
+  background: var(--p-bg);
+  font-variant-numeric: tabular-nums;
+}
+.results__tooltip {
+  padding: var(--s-3) var(--s-4);
+  background: var(--p-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.results__chart-plot svg.recharts-surface:focus-visible,
+.results__toggle:focus-visible,
+.results__problem a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (width < 640px) {
+  .results__chart { padding: var(--s-2); }
+  .results__chart-plot { height: 280px; }
+}
 .results__toggle { min-height: 44px; }
 .results__problem { display: grid; gap: var(--s-4); justify-items: start; }
 .results__problem > :first-child { color: #a32121; }

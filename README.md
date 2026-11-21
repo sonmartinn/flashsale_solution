@@ -60,7 +60,7 @@ npm run dev
 
 ## Chạy thí nghiệm
 
-Không đo trên `npm run dev`. Trước khi đo, dừng hai dev server để giải phóng cổng 5000 mà vẫn giữ cơ sở dữ liệu:
+Không đo trên `npm run dev`. Nếu khởi động thủ công, nhấn Ctrl+C trong hai terminal dev để giải phóng cổng 5000 và 5173. Nếu dùng script khởi động nhanh, dừng hai dev server và giữ cơ sở dữ liệu bằng lệnh sau.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\stop.ps1 -KeepDb

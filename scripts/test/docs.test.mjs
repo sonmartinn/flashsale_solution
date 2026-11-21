@@ -91,6 +91,8 @@ test("README có lệnh thật, trạng thái nền tảng và ba smoke check", 
   ]) assert.ok(readme.includes(value), `README thiếu “${value}”`);
   assertInOrder(readme, ["### Kiểm tra nhanh sau khi khởi động", "http://localhost:5173",
     "http://localhost:5000/api/health", "HTTP 200", '"mongo": true', '"redis": true', "sale mẫu xuất hiện"], "ba bước xác nhận");
+  assertInOrder(readme, ["## Chạy thí nghiệm", "khởi động thủ công, nhấn Ctrl+C", "Nếu dùng script khởi động nhanh",
+    "scripts\\stop.ps1 -KeepDb", "npm run start:test"], "dừng đúng cách khởi động trước khi đo");
   for (const workspace of ["backend", "frontend", "loadtest"]) {
     assert.ok(readme.includes(`npm ci --prefix ${workspace}`));
   }

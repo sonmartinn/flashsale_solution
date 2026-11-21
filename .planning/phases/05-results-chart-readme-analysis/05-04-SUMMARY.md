@@ -33,10 +33,10 @@ status: complete
 
 Trang `/ket-qua-thi-nghiem` hiển thị thông lượng, p50 và p95 của V1/V2 cho hai giai đoạn còn hàng và hết hàng. Sáu biểu đồ, hai bảng và nhận xét mở đầu lấy cùng trung vị E2 từ CSV chính thức. V1 dùng nét liền và marker tròn. V2 dùng nét đứt và marker vuông.
 
-## Commit
+## Task Commits
 
-- Task 05-04-01. RED `49a1010` xác nhận selector biểu đồ còn thiếu. GREEN `d7b2dfc` thêm exact Recharts và biểu đồ thông lượng đầu tiên qua đường nạp lười.
-- Task 05-04-02. RED `9854a55` xác nhận route còn thiếu ánh xạ đủ chỉ số. GREEN `0bbc96e` thêm sáu biểu đồ, responsive và audit Chrome đầy đủ.
+- **Task 1: Pin Recharts và kiểm tra biểu đồ đầu tiên**. RED `49a1010` xác nhận selector biểu đồ còn thiếu. GREEN `d7b2dfc` thêm exact Recharts và biểu đồ thông lượng đầu tiên qua đường nạp lười.
+- **Task 2: Sáu biểu đồ và audit Chrome**. RED `9854a55` xác nhận route còn thiếu ánh xạ đủ chỉ số. GREEN `0bbc96e` thêm sáu biểu đồ, responsive và audit Chrome đầy đủ. Commit `666de52` cập nhật cổng nghiệm thu theo phê duyệt.
 - GSD phân loại bằng chứng thực thi của cả hai ca RED là `RED_EVIDENCE_OK`.
 
 ## Kiểm tra

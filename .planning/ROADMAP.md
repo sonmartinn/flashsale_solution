@@ -160,7 +160,7 @@ Plans:
   2. *(Cut second)* A web page shows a lazy-loaded Recharts comparison of V1 vs V2 (throughput and p50/p95 per connection level) built from the committed E2 CSV
   3. The analysis document in `docs/` answers the three SPECS §2 questions with E1–E3 numbers (E4 if done) and includes a V1-vs-V2 chart that does not depend on the web chart. It also discloses the machine, pool size, that test mode skips JWT cost, and that the numbers are only relative
   4. The documentation covers the trade-offs and risks: V1's false "sold out" window, the roughly 1 s AOF `everysec` loss, a Node crash between Lua and insert causing undersell that reconcile fixes, the mode-mixing hazard, and the limits of compensation on ambiguous writes. It also includes the Redis-crash runbook (check, then `reconcile --fix` before reopening a V2 sale) and explains why Redis was chosen as the key-value store and MongoDB as the document store
-**Plans**: 3/4 plans executed in 4 waves
+**Plans**: 4/4 plans executed in 4 waves
 **UI hint**: yes
 
 Plans:
@@ -174,7 +174,7 @@ Plans:
 - [x] 05-03-PLAN.md — Wave 3 (sau 05-02): route kết quả lazy, bảng truy cập được và cổng phê duyệt `recharts@3.10.1`
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 05-04-PLAN.md — Wave 4 (sau 05-03): sáu biểu đồ Recharts và audit trình duyệt keyboard/narrow/error
+- [x] 05-04-PLAN.md — Wave 4 (sau 05-03): sáu biểu đồ Recharts và audit trình duyệt keyboard/narrow/error
 
 ## Scope Guardrails
 
@@ -193,4 +193,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (Phase 4 depends only
 | 2. Buy Pipeline & Admin APIs | 5/5 | Complete    | 2026-11-09 |
 | 3. Experiments (E1-E4) | 6/6 | Complete    | 2026-11-16 |
 | 4. Web App & Dev Scripts | 9/9 | Complete    | 2026-11-19 |
-| 5. Results Chart, README & Analysis | 3/4 | In Progress | - |
+| 5. Results Chart, README & Analysis | 4/4 | In Progress | - |

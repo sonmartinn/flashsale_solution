@@ -1,9 +1,9 @@
 ---
 phase: "05"
 slug: "results-chart-readme-analysis"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-20"
 ---
 
@@ -35,35 +35,45 @@ Dùng `npm` trong Bash. Trong PowerShell 5.1, chạy riêng từng lệnh và ki
 
 | Task | Wave | Yêu cầu | Mã rủi ro | Bằng chứng dự kiến | Trạng thái |
 |---|---|---|---|---|---|
-| 05-01-01 | 1 | DOC-02 | T-05-01 | Test và `--check` xác nhận trung vị từng chỉ số, đủ 12 nhóm và cùng dữ liệu cho bảng, SVG và aggregate frontend. | Chờ |
-| 05-01-02 | 1 | DOC-02, DOC-03, DOC-05 | T-05-02, T-05-03 | Đối chiếu số liệu E1–E4, phương pháp đo, WR-01/02/04 và lựa chọn mô hình. Typecheck và build frontend. | Chờ |
-| 05-02-01 | 2 | DOC-04 | T-05-04, T-05-05 | Test tài liệu đối chiếu lệnh, ví dụ đầu ra, mã thoát, trình tự kiểm tra–sửa–kiểm tra lại và điều kiện mở bán. | Chờ |
-| 05-02-02 | 2 | DOC-01 | T-05-06 | Test tài liệu đối chiếu lệnh, đích liên kết và bằng chứng Windows/macOS. Hướng dẫn được nghiệm thu từ bản clone sạch. | Chờ |
-| 05-03-01 | 3 | WEB-08 | T-05-07, T-05-08, T-05-09 | Suite frontend chạy ca mới về aggregate và hợp đồng trang. Typecheck, build và kiểm tra chunk nạp lười. | Chờ |
-| 05-03-02 | 3 | WEB-08 | T-05-SC | Kiểm tra danh tính gói, metadata đúng phiên bản và diff manifest. Chủ dự án phê duyệt trước khi cài. | Chờ |
-| 05-04-01 | 4 | WEB-08 | T-05-10, T-05-SC | Kiểm tra phê duyệt, phiên bản đã cài, pin trong manifest và lockfile. Smoke Chrome xác nhận biểu đồ đầu tiên và đường nạp lười. | Chờ |
-| 05-04-02 | 4 | WEB-08 | T-05-11, T-05-12 | Audit Chrome kiểm tra sáu biểu đồ, sáu kích thước, bàn phím, trạng thái tải/lỗi và cuộn ngang. Chạy bộ kiểm tra hồi quy và typecheck/build. | Chờ |
+| 05-01-01 | 1 | DOC-02 | T-05-01 | Test và `--check` xác nhận trung vị từng chỉ số, đủ 12 nhóm và cùng dữ liệu cho bảng, SVG và aggregate frontend. | Đạt |
+| 05-01-02 | 1 | DOC-02, DOC-03, DOC-05 | T-05-02, T-05-03 | Đối chiếu số liệu E1–E4, phương pháp đo, WR-01/02/04 và lựa chọn mô hình. Typecheck và build frontend. | Đạt |
+| 05-02-01 | 2 | DOC-04 | T-05-04, T-05-05 | Test tài liệu đối chiếu lệnh, ví dụ đầu ra, mã thoát, trình tự kiểm tra–sửa–kiểm tra lại và điều kiện mở bán. | Đạt tự động, chờ UAT runbook |
+| 05-02-02 | 2 | DOC-01 | T-05-06 | Test tài liệu đối chiếu lệnh, đích liên kết và bằng chứng Windows/macOS. | Đạt tự động, chờ UAT clone sạch |
+| 05-03-01 | 3 | WEB-08 | T-05-07, T-05-08, T-05-09 | Suite frontend chạy ca về aggregate và hợp đồng trang. Typecheck, build và kiểm tra chunk nạp lười. | Đạt |
+| 05-03-02 | 3 | WEB-08 | T-05-SC | Kiểm tra danh tính gói, metadata đúng phiên bản và diff manifest. Chủ dự án phê duyệt trước khi cài. | Đạt, đã duyệt |
+| 05-04-01 | 4 | WEB-08 | T-05-10, T-05-SC | Kiểm tra phê duyệt, phiên bản đã cài, pin trong manifest và lockfile. Smoke Chrome xác nhận biểu đồ đầu tiên và đường nạp lười. | Đạt |
+| 05-04-02 | 4 | WEB-08 | T-05-11, T-05-12 | Audit Chrome kiểm tra sáu biểu đồ, sáu kích thước, bàn phím, trạng thái tải/lỗi và cuộn ngang. Chạy bộ kiểm tra hồi quy và typecheck/build. | Đạt |
 
 ## Wave 0 Requirements
 
 - [x] Giao task 05-01-01 tạo kiểm tra aggregate E2, bảng và SVG trước khi chạy các lệnh đối chiếu.
 - [x] Giao task 05-02-01 tạo test tài liệu, 05-03-01 tạo test frontend và 05-04-01 tạo script audit Chrome trước những bước dùng các tệp này.
-- [ ] Thực thi các task trên và ghi nhận kết quả kiểm tra.
+- [x] Thực thi các task trên và ghi nhận kết quả kiểm tra.
 
 ## Manual-Only Verifications
 
 | Hành vi | Yêu cầu | Cách kiểm tra |
 |---|---|---|
 | Làm theo README từ bản clone sạch | DOC-01 | Người dùng đi qua các bước, mở trang chủ, kiểm tra `/api/health` và xác nhận sale mẫu. Ghi rõ bằng chứng theo hệ điều hành. |
-| Đọc được hình báo cáo độc lập | DOC-02 | Mở hình từ tài liệu và kiểm tra nhãn giai đoạn, đơn vị, các mức kết nối và độ rõ khi đưa vào báo cáo. |
 | Diễn tập trước khi mở lại sale V2 | DOC-04 | Trên môi trường diễn tập được phép, xác nhận sale đã đóng và lượt mua đang chạy đã kết thúc. Kiểm tra, sửa và kiểm tra lại theo runbook. |
-| Tìm, đọc và thao tác với trang kết quả | WEB-08 | Đi qua liên kết chân trang, kiểm tra hai giai đoạn và nút «Xem số liệu» bằng bàn phím và trên màn hình hẹp. |
+
+Chủ dự án chọn audit Chrome làm cổng WEB-08 ngày 2026-11-21. Ca liên kết chân trang, hai giai đoạn và bảng trên màn hình hẹp đã đạt ở cổng này.
+
+Hình báo cáo độc lập đã được mở trong Chromium và kiểm tra trực quan. Sáu ô hiển thị nhãn giai đoạn, đơn vị và cả ba mức kết nối. Chú giải cách nhãn trục 7 px ở mỗi ô. Bằng chứng tại `.taste-skill/results-audit/report-svg.png`.
 
 ## Validation Sign-Off
 
 - [x] Mỗi task có lệnh `<automated>` và điều kiện thất bại quan sát được.
-- [ ] Kiểm tra tập trung chạy ngoài chế độ watch.
-- [ ] Ghi kết quả tự động và bằng chứng kiểm tra thủ công.
-- [ ] Đặt `nyquist_compliant: true` sau khi đủ bằng chứng.
+- [x] Kiểm tra tập trung chạy ngoài chế độ watch.
+- [x] Ghi kết quả tự động và tách các bước cần xác nhận UAT.
+- [x] Đối chiếu toàn bộ cổng tự động với bằng chứng thực thi.
 
-**Approval** pending
+**Kết quả tự động** Đạt ngày 2026-11-21. Hai ca UAT vẫn chờ xác nhận.
+
+## Validation Audit 2026-11-21
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |

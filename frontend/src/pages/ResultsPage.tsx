@@ -5,7 +5,10 @@ import {
   E2_PHASES, E2_PROVENANCE, E2_RESULTS,
   type E2Aggregate, type E2Phase,
 } from "../data/e2-results.ts";
-import { formatResultNumber, hasCompleteResults, selectChartPoints, selectPhaseRows, soldOutComparison, type E2Metric } from "../services/results-state.ts";
+import {
+  formatResultNumber, hasCompleteResults, selectChartPoints, selectPhaseRows, soldOutComparison,
+  type E2Metric,
+} from "../services/results-state.ts";
 
 const phaseCopy = {
   in_stock: { title: "Còn hàng", workload: "Còn hàng: các yêu cầu thành công." },
@@ -13,7 +16,11 @@ const phaseCopy = {
 } satisfies Record<E2Phase, { title: string; workload: string }>;
 
 type ChartMetric = { field: E2Metric; title: string; unit: "req/s" | "ms" };
-const throughput: ChartMetric = { field: "rps", title: "Thông lượng", unit: "req/s" };
+const metrics: readonly ChartMetric[] = [
+  { field: "rps", title: "Thông lượng", unit: "req/s" },
+  { field: "p50Ms", title: "Độ trễ p50", unit: "ms" },
+  { field: "p95Ms", title: "Độ trễ p95", unit: "ms" },
+];
 const series = [
   { mode: "v1", name: "V1", color: "#0a0a0a", dash: undefined },
   { mode: "v2", name: "V2", color: "#1f6b3a", dash: "6 4" },
@@ -49,10 +56,10 @@ function MetricChart({ phase, rows, metric }: { phase: E2Phase; rows: readonly E
         <LineChart title={`${phaseTitle} · ${metric.title}`} data={points} margin={{ left: 4, right: 20, top: 12, bottom: 8 }}>
           <CartesianGrid stroke="#eeeeee" vertical={false} />
           <XAxis dataKey="connections" interval={0} tick={axis} tickMargin={6} height={48}
-            stroke="#0a0a0a" label={{ value: "Kết nối", position: "insideBottom", fill: "#0a0a0a", fontSize: 14 }} />
+            stroke="#0a0a0a" label={{ ...axis, className: "results__x-unit", value: "Kết nối", position: "insideBottom" }} />
           <YAxis width={70} domain={[0, "auto"]} tick={axis} stroke="#0a0a0a"
             tickFormatter={(value: number) => tickNumber.format(value)}
-            label={{ value: metric.unit, angle: -90, position: "insideLeft", fill: "#0a0a0a", fontSize: 14 }} />
+            label={{ ...axis, className: "results__y-unit", value: metric.unit, angle: -90, position: "insideLeft" }} />
           <Tooltip isAnimationActive={false} content={({ active, label }) => {
             const point = points.find((entry) => entry.connections === Number(label));
             if (!active || !point) return null;
@@ -86,7 +93,9 @@ function PhaseResults({ phase, rows }: { phase: E2Phase; rows: readonly E2Aggreg
   return <section className="results__phase" aria-labelledby={headingId}>
     <h2 id={headingId}>{title}</h2>
     <p>{workload}</p>
-    {phase === "in_stock" && <MetricChart phase={phase} rows={rows} metric={throughput} />}
+    <div className="results__charts">
+      {metrics.map((metric) => <MetricChart key={metric.field} phase={phase} rows={rows} metric={metric} />)}
+    </div>
     <button className="btn btn--primary results__toggle" type="button"
       aria-expanded={expanded} aria-controls={tableId} onClick={() => setExpanded(!expanded)}>
       {expanded ? "Ẩn số liệu" : "Xem số liệu"}

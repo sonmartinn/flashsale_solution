@@ -2,6 +2,7 @@
 phase: 04-web-app-dev-scripts
 plan: "09"
 kind: ui-audit
+status: complete
 date: 2026-11-19
 ---
 
@@ -39,6 +40,8 @@ Consistency dùng `--quick` tại 1440 và 390 px. Cột layout theo thứ tự 
 Consistency và perf tạo hồ sơ mới, nên `/orders` và `/admin` chuyển về login. Layout dùng hồ sơ đã đăng nhập. Kiểm tra thiết bị và ảnh CDP của `/orders` có đơn và `/admin` có số liệu thật. Cảnh báo `copy-stat-strip` ở `/admin` phát sinh từ ba số liệu vận hành bắt buộc trong UI-SPEC. Các findings `hero-fold` ở trang admin phản ánh phần chọn sale, số liệu và reset dài hơn một màn hình của tác vụ D-04.
 
 Các mục còn mở gồm dải CTA và khoảng trống footer, ảnh nguồn quá lớn, và bố cục khu thông tin sản phẩm so với quy tắc màn hình của checker. CPU host báo 100% trong lượt perf, nên chỉ số thời gian UI được ghi tham khảo. [04-UI-REVIEW.md](04-UI-REVIEW.md)
+
+Hồ sơ kiểm chứng chức năng đã hoàn tất. Người dùng đã duyệt demo trong [04-UAT.md](04-UAT.md). Các phát hiện của công cụ ở trên vẫn được ghi nhận.
 
 ## Kiểm tra độc lập
 

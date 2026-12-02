@@ -1,6 +1,6 @@
 ---
 phase: 04-web-app-dev-scripts
-verified: 2026-11-19T11:37:18Z
+verified: 2026-12-02T09:40:00Z
 status: passed
 score: 6/6 verification groups verified
 behavior_unverified: 0
@@ -27,21 +27,29 @@ covered_files:
   - .planning/phases/04-web-app-dev-scripts/04-09-PLAN.md
   - .planning/phases/04-web-app-dev-scripts/04-09-SUMMARY.md
   - .planning/phases/04-web-app-dev-scripts/04-DEV-UAT.md
+  - .planning/phases/04-web-app-dev-scripts/04-REVIEW-DISPOSITION.md
+  - .planning/phases/04-web-app-dev-scripts/04-REVIEW.md
   - .planning/phases/04-web-app-dev-scripts/04-SECURITY.md
   - .planning/phases/04-web-app-dev-scripts/04-UAT.md
   - .planning/phases/04-web-app-dev-scripts/04-UI-REVIEW.md
+  - .planning/phases/04-web-app-dev-scripts/04-UI-SPEC.md
   - .planning/phases/04-web-app-dev-scripts/04-UI-UAT.md
   - .planning/phases/04-web-app-dev-scripts/04-VALIDATION.md
+  - README.md
+  - backend/package.json
   - backend/src/controllers/admin.controller.ts
   - backend/src/controllers/order.controller.ts
   - backend/src/routes/admin.routes.ts
   - backend/src/routes/index.ts
+  - backend/src/routes/order.routes.ts
+  - backend/src/routes/sale.routes.ts
   - backend/src/services/catalog.service.ts
   - docker-compose.yml
   - docs/SPECS.md
   - frontend/ASSETS.md
   - frontend/DESIGN.md
   - frontend/index.html
+  - frontend/package-lock.json
   - frontend/package.json
   - frontend/public/assets/fonts/BeVietnamPro-Medium.ttf
   - frontend/public/assets/fonts/BeVietnamPro-OFL.txt
@@ -98,19 +106,21 @@ covered_files:
   - scripts/test/ui-browser/customer-audit.mjs
   - scripts/test/ui-browser/hook.js
   - scripts/test/ui-browser/purchase-orders.mjs
-covered_digest: "v4:sha256:7ba0cbaa3bf2a510b6db7cdb7273edc023734e41ea641b51146d26b0d226f51f"
+covered_digest: "v4:sha256:fb41d4ba98a9685b07ba55d5268c43215ba264fbda47dcfaa804949a770d9746"
 re_verification:
-  previous_status: human_needed
-  previous_score: 5/6
-  gaps_closed:
-    - "Người dùng xác nhận giao diện sau các thay đổi về giá, liên kết đơn hàng và font."
+  previous_status: stale
+  previous_score: 6/6
+  gaps_closed: []
   gaps_remaining: []
-  regressions: []
+  regressions:
+    - "Đã sửa test script dev còn phụ thuộc câu chữ và dòng giữ chỗ của README trước Phase 05."
 ---
 
 # Phase 04 — Xác minh mục tiêu
 
-Nhóm có thể trình diễn trang chủ, tài khoản, luồng mua, đơn cá nhân và màn hình admin trên trình duyệt. Cặp script Windows đã qua nghiệm thu trên đường dẫn có dấu và khoảng trắng. Cặp script Bash đã qua kiểm tra tương thích, cú pháp và vòng đời trên WSL. [04-UI-UAT.md](04-UI-UAT.md) · [04-DEV-UAT.md](04-DEV-UAT.md)
+Đối chiếu hồ sơ ngày 2026-12-02 bổ sung trạng thái hoàn tất cho hai báo cáo UAT sau khi kiểm tra DEV-05 và kết quả duyệt giao diện. Dấu kiểm bao phủ được cập nhật vì hai báo cáo thay đổi. Các quan sát, kết quả từng ca và giới hạn nghiệm thu vẫn được ghi như trước.
+
+Xác minh lại 9/9 plan và 12/12 yêu cầu WEB-01–WEB-07, DEV-01–DEV-05 sau khi Phase 05 thêm trang kết quả E2 và sửa tài liệu. Nhóm có thể trình diễn trang chủ, tài khoản, luồng mua, đơn cá nhân và màn hình admin trên trình duyệt. Cặp script Windows đã qua nghiệm thu trên đường dẫn có dấu và khoảng trắng. Cặp script Bash đã qua kiểm tra tương thích, cú pháp và vòng đời trên WSL. [04-UI-UAT.md](04-UI-UAT.md) · [04-DEV-UAT.md](04-DEV-UAT.md)
 
 ## Mục tiêu và bằng chứng
 
@@ -140,16 +150,22 @@ Nhóm có thể trình diễn trang chủ, tài khoản, luồng mua, đơn cá 
 | DEV-04 | 04-06, 04-07 | Git xác nhận quyền thực thi, EOL và quy tắc bỏ qua `.dev/`. Kiểm tra PS5.1 AST/BOM và ca start/stop lặp đã đạt. |
 | DEV-05 | 04-07 | `04-DEV-UAT.md` ghi mã thoát và quan sát cho 10 ca Windows bắt buộc. README ghi rõ trạng thái chạy thử macOS. |
 
-## Kiểm tra lại
+## Kiểm tra lại ngày 2026-12-02
 
-- Lượt hồi quy hiện tại đạt 58/58 frontend, 172/172 backend, 200/200 tích hợp MongoDB và Redis, 289/289 loadtest. Backend và frontend đạt `typecheck` và `build`, loadtest đạt `typecheck`. Xác nhận có `frontend/dist/index.html` và `backend/dist/lua/buy.lua`.
-- Kiểm tra đích bằng Node chạy trực tiếp xác nhận dọn polling, đồng hồ theo server, phiên cũ, Bearer cho đơn và admin, reset chỉ gửi mode và bộ glyph tiếng Việt. Ba kiểm tra đích cho script xác nhận AST PowerShell 5.1, BOM/EOL, `bash -n` và bằng chứng nghiệm thu.
-- Dùng bộ fixture 20 đạt, 1 ca POSIX bỏ qua trên Windows đã ghi trong nghiệm thu Phase 04 để đối chiếu các script phát hành. Bằng chứng WSL được ghi riêng. [04-DEV-UAT.md](04-DEV-UAT.md)
-- Lượt chạy lại toàn bộ fixture trong phiên này gặp demo đang dùng cổng 5000 và 5173. Các ca cần khởi động tiến trình riêng bị chặn ở bước kiểm tra cổng. Xác minh vòng đời dùng kết quả Windows và WSL đã ghi cho cùng phiên bản script. [04-DEV-UAT.md](04-DEV-UAT.md)
-- Đối chiếu liên kết thực tế qua `main → App → route → service → /api`, import bộ polling, và điểm gọi runner/Compose của script. Kiểm tra chuỗi của GSD không nhận ra liên kết qua module trung gian, import tương đối và thư mục font. Các tệp font và giấy phép được kiểm tra trực tiếp.
-- Rà soát ASVS L1 ghi 10 mối đe dọa đã đóng. Lượt rà soát mã gia tăng giữ cảnh báo ảnh quá kích thước. [04-SECURITY.md](04-SECURITY.md) · [04-REVIEW.md](04-REVIEW.md)
+| Kiểm tra | Kết quả |
+|---|---|
+| Frontend | 64/64 test, typecheck và build đạt. Bản build có `index.html` và chunk trang kết quả riêng. |
+| Backend | 172/172 test unit và 200/200 test tích hợp MongoDB/Redis đạt bằng runner dùng cấu hình trống riêng. Typecheck và build đạt. Có `dist/lua/buy.lua`. |
+| Loadtest và tài liệu | 289/289 test loadtest, typecheck loadtest và 26/26 test tài liệu/dữ liệu E2 đạt. |
+| Trình duyệt | Chrome qua CDP chạy bản build trên cổng 5174 và API fixture trên cổng 5504. Kiểm tra mua và đơn đạt 23/23, kiểm tra khách hàng đạt 63/63, gồm bàn phím, responsive, tài nguyên cục bộ, lỗi đọc và chuyển phiên. Trang chủ và admin đạt ở sáu chiều rộng. Admin đạt đọc, tạm dừng, làm mới, hủy xác nhận và gửi đúng một POST `{ mode: "v1" }` khi xác nhận hai lần. |
+| Script dev | 8/8 ca kiểm tra đích đạt, gồm PowerShell 5.1, BOM/CRLF, tương thích Bash, quyền thực thi và tài liệu. Cổng 5000 đang được sử dụng. Các ca vòng đời dùng bằng chứng trước đó cho cùng phiên bản script, gồm 20 ca fixture Windows, 10 ca nghiệm thu bắt buộc và một lượt vòng đời WSL. |
+
+Test tài liệu script gặp hai kiểm tra lỗi thời sau khi README đổi ở Phase 05. Test hiện chấp nhận hai cách diễn đạt về trạng thái chạy thử macOS và bỏ kiểm tra dòng giữ chỗ “Phase 5”. Ca xác minh README và bằng chứng Windows chạy lại đạt.
+
+Rà soát mã xác nhận route kết quả mới tải lười và các luồng Phase 04 đi qua router, dịch vụ và điểm gọi API tương ứng. Rà soát ASVS L1 ghi 10 mối đe dọa đã đóng. Cảnh báo ảnh quá kích thước vẫn mở. [04-SECURITY.md](04-SECURITY.md) · [04-REVIEW.md](04-REVIEW.md) · [04-REVIEW-DISPOSITION.md](04-REVIEW-DISPOSITION.md)
 
 ## Giới hạn còn ghi nhận
 
 - Lịch sử cổng thiết kế là `OPEN 3`. Lượt audit công cụ ghi `OFF`, ảnh quá kích thước, khoảng trống footer và giới hạn hồ sơ trình duyệt chưa đăng nhập. Kết quả UAT xác nhận giao diện phù hợp cho demo. [04-UI-UAT.md](04-UI-UAT.md) · [04-UI-REVIEW.md](04-UI-REVIEW.md) · [04-UAT.md](04-UAT.md)
-- macOS chưa được chạy thử trực tiếp và máy không có `shellcheck`. Ca Windows bổ sung W12 vẫn mở. [04-DEV-UAT.md](04-DEV-UAT.md) · [scripts/README.md](../../../scripts/README.md)
+- macOS chưa được chạy thử trực tiếp và máy không có `shellcheck`. Ca Windows bổ sung W12 vẫn mở. [04-DEV-UAT.md](04-DEV-UAT.md) · [scripts/README.md](../../../../scripts/README.md)
+- GSD báo cảnh báo tham chiếu trong năm SUMMARY cũ. Một số tham chiếu là lệnh hoặc mẫu tên tệp, số còn lại là đường dẫn ảnh và báo cáo cục bộ từ lượt trước. Kết quả trình duyệt của lượt này được ghi theo các ca đã chạy ở trên.

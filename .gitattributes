@@ -1,4 +1,7 @@
 # CSV kết quả đo luôn dùng LF (D-11)
 loadtest/results/*.csv text eol=lf
+docs/analysis.md text eol=lf
+docs/images/e2-v1-v2.svg text eol=lf
+frontend/src/data/e2-results.ts text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=crlf

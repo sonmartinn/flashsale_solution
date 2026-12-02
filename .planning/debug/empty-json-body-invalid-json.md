@@ -1,8 +1,8 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "empty-json-body-invalid-json: A request that declares Content-Type: application/json but sends an empty body (Content-Length: 0, or an empty chunked body) yields 400 { code: INVALID_JSON } like any malformed body, never {} and never 500; a body-less POST that sends no Content-Type still reaches routing unchanged (req.body undefined, handlers treat it as no input), so Phase 2 buy/admin POSTs, the E1 harness and autocannon keep working as long as they omit Content-Type when sending no body; errors.test 'body rỗng với content-type JSON' asserts 400 INVALID_JSON exactly, plus a new test for the no-Content-Type body-less POST."
 created: 2026-11-05T00:00:00Z
-updated: 2026-11-05T00:15:00Z
+updated: 2026-12-02
 goal: find_root_cause_only
 ---
 
@@ -12,7 +12,7 @@ bug_class: Bohrbug (deterministic library behaviour, no concurrency)
 hypothesis: CONFIRMED. body-parser 2.4.0 json() special-cases a zero-length payload to {} (lib/types/json.js:77-80 and 104-108), and backend/src/app.ts:23 mounts bare express.json() with no hook to reject it, so CT-json + zero-byte payloads (CL:0, empty chunked, compressed-empty) reach routing as {} instead of 400 INVALID_JSON.
 test: done (Matrix A/B/C/D in exp.mjs, method edge cases in exp2.mjs)
 expecting: n/a
-next_action: Return ROOT CAUSE FOUND to orchestrator (goal find_root_cause_only); fixer applies express.json({ verify }) in backend/src/app.ts and tightens errors.test.
+next_action: Đã đóng theo bằng chứng ở mục Resolution.
 
 reasoning_checkpoint:
   hypothesis: "Empty JSON bodies yield {} because body-parser 2.4.0's json parse() returns {} for body.length === 0 before any strict check, and app.ts:23 uses express.json() without a verify hook, so no error with type entity.parse.failed (or HttpError INVALID_JSON) is ever raised for a zero-byte declared-JSON payload."
@@ -131,7 +131,7 @@ started: Discovered during UAT 2026-11-05.
 ## Resolution
 
 root_cause: "body-parser 2.4.0 (express.json in Express 5.3.0) hard-codes `if (body.length === 0) return {}` in both strict and non-strict JSON parsers (node_modules/body-parser/lib/types/json.js:77-80, 104-108); backend/src/app.ts:23 mounts bare `express.json()` with no `verify` guard, so any request with Content-Type application/json and a zero-byte payload (Content-Length: 0, empty chunked body, or compressed-empty body) is parsed to {} and routed instead of raising 400 INVALID_JSON; errors.test.ts:72 was weakened to `status < 500`, so the 01-02 truth was never enforced."
-fix: "(not applied - diagnose only) Suggested: app.use(express.json({ verify })) where verify(_req, _res, buf) throws new HttpError(400, 'Body JSON không hợp lệ', 'INVALID_JSON') when buf.length === 0. Do not use `strict` (no effect) or a Content-Length pre-check (misses chunked/compressed)."
-verification: "Scratch reproduction only (Matrix A reproduces; Matrix C/D shows the verify guard gives 400 INVALID_JSON for CL:0, empty chunked, gzip-empty and fetch CT-json-no-body, while no-CT body-less POST, whitespace-only (already 400), '{}', '{\"qty\":1}' and 415 charset cases are unchanged)."
-files_changed: []
+fix: "Plan 01-07 đóng G-01-4 tại commit 74c7664. Hook verify của express.json trả 400 INVALID_JSON cho body JSON khai báo nhưng rỗng."
+verification: "01-07-SUMMARY.md ghi các ca Content-Length 0, charset UTF-8, chunked và gzip rỗng, cùng ca POST không body và không Content-Type. Xác minh Phase 01 ghi bộ hồi quy hiện tại đạt."
+files_changed: [backend/src/app.ts, backend/test/errors.test.ts]
 oracle_type: specified (01-02 truth / G-01-4 truth: exact status 400 and code INVALID_JSON)

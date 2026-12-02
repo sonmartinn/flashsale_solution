@@ -90,7 +90,11 @@ export function Layout({ children, sessionLinks }: PropsWithChildren<{ sessionLi
         </div>
         <div className="closing__links">
           <p className="nav__logo"><span className="mark" data-mark="ring" aria-hidden="true" />Flash Sale</p>
-          <div className="legal"><span>Flash Sale · {new Date().getFullYear()}</span><a href="/credits.html">Ảnh từ Pexels</a></div>
+          <div className="legal">
+            <span>Flash Sale · {new Date().getFullYear()}</span>
+            <Link className="results-link" to="/ket-qua-thi-nghiem" aria-current={location.pathname === "/ket-qua-thi-nghiem" ? "page" : undefined}>Kết quả thí nghiệm</Link>
+            <a href="/credits.html">Ảnh từ Pexels</a>
+          </div>
         </div>
       </div>
     </footer>

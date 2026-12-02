@@ -2,6 +2,7 @@
 phase: 04-web-app-dev-scripts
 plan: "07"
 kind: dev-script-uat
+status: complete
 requirements: [DEV-05]
 windows_status: passed
 macos_status: untested
@@ -9,7 +10,7 @@ macos_status: untested
 
 # 04-DEV-UAT — Nghiệm thu thật script dev trên Windows
 
-Danh sách kiểm thử Windows của [SPECS mục 12](../../../docs/SPECS.md#kiểm-thử), chạy bằng **Windows PowerShell 5.1** trên đường dẫn có dấu tiếng Việt và khoảng trắng.
+Danh sách kiểm thử Windows của [SPECS mục 12](../../../../docs/SPECS.md#kiểm-thử), chạy bằng **Windows PowerShell 5.1** trên đường dẫn có dấu tiếng Việt và khoảng trắng.
 
 Ngày 2026-11-18, người dùng giao Codex chạy nghiệm thu. Bản thử lấy các file đã commit qua `git archive` và nằm dưới `.dev/` của workspace. Các script PowerShell nguyên bản chạy với Node, npm, Express, Vite, MongoDB và Redis thật. Bản thử dùng project Compose, tên container và volume riêng. Lệnh đếm user được chuyển tới đúng container MongoDB thử. `npm ci` dùng cache cục bộ. File cấu hình được script tạo trong bản thử. File `backend/.env` và dữ liệu của workspace chính được giữ nguyên.
 
@@ -141,6 +142,8 @@ W13 là `OPEN` cho đến khi gặp; không gặp thì ghi "không phát sinh" v
 ## Kết luận
 
 **10/10 ca Windows bắt buộc đạt.** Ngày 2026-11-19, W05 và W11 đều đạt khi chạy lại tại đường dẫn dự án, với Docker daemon 29.7.2 và Windows PowerShell 5.1. Cả sáu lượt dừng trước khi gọi Compose để dựng dịch vụ. Ca bổ sung W12 vẫn `OPEN`.
+
+Hồ sơ hoàn tất theo DEV-05, gồm các ca Windows bắt buộc và ghi nhận phạm vi kiểm thử Bash. W12 và việc chạy trực tiếp trên macOS vẫn là bằng chứng chưa có.
 
 Fixture mới có 20 ca đạt, 0 thất bại và 1 ca POSIX bỏ qua trên Windows. `bash -n` đạt. Typecheck và build của backend và frontend đều đạt. Typecheck của loadtest đạt.
 

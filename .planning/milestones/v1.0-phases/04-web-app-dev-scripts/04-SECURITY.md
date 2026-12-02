@@ -36,7 +36,9 @@ created: 2026-11-19
 |---|---:|---:|---:|
 | 2026-11-19 | 10 | 10 | 0 |
 
-Rủi ro đã chấp nhận và cảnh báo backend vẫn theo trạng thái Phase 02. Reset UI nhắc thực hiện giữa các lượt mua hoặc bắn tải theo WR-03. [STATE.md](../../STATE.md)
+Rủi ro đã chấp nhận và cảnh báo backend vẫn theo trạng thái Phase 02. Reset UI nhắc thực hiện giữa các lượt mua hoặc bắn tải theo WR-03. [STATE.md](../../../STATE.md)
+
+Rà lại ngày 2026-12-02. Link kết quả mới dùng route nội bộ và bảng số liệu E2 tĩnh. `/orders` và `/admin` đi qua `ProtectedRoute`. Router kiểm tra Bearer và role admin. Bộ kiểm tra backend tích hợp đạt 200/200. Mười mối đe dọa đã đóng.
 
 Bằng chứng kiểm tra script và UI. [04-DEV-UAT.md](04-DEV-UAT.md) · [04-UI-UAT.md](04-UI-UAT.md)
 

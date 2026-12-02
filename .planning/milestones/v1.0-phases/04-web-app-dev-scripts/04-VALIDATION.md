@@ -94,6 +94,7 @@ Each harness is created and run with its owning slice. Existing backend tests ar
 | Ngày | Bằng chứng |
 |---|---|
 | 2026-11-19 | 58 frontend, 172 backend, 200 integration, 289 loadtest và 20 fixture script đạt. Trình duyệt kiểm chứng polling, quyền admin và năm route. Khoảng trống đánh giá thiết kế được giữ cho UAT cuối. |
+| 2026-12-02 | 64 frontend, 172 backend, 200 integration, 289 loadtest, 26 test tài liệu/dữ liệu E2 và 8 ca đích script dev đạt. Chrome trên bản build và API thử riêng đạt 23/23 kiểm tra mua/đơn, 63/63 kiểm tra khách hàng, cùng luồng xem số liệu và reset admin. Bằng chứng Windows và WSL trước đó áp dụng cho các script phát hành hiện tại. |
 
 Nghiệm thu Windows và kết quả từng route. [04-DEV-UAT.md](04-DEV-UAT.md) · [04-UI-UAT.md](04-UI-UAT.md)
 

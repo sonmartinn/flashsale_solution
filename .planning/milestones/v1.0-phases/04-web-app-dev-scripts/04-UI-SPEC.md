@@ -10,7 +10,7 @@ reviewed_at: "2026-11-18T10:23:48Z"
 
 # Phase 04 — Hợp đồng thiết kế giao diện
 
-Áp dụng cho `/`, `/sales/:id`, `/login`, `/orders` và `/admin` theo WEB-01 đến WEB-07. Hợp đồng ghi nhận thiết kế đã triển khai trong 04-01 đến 04-04 và hướng dẫn phần UI của 04-05, 04-08, 04-09. Script của 04-06 và 04-07 theo đặc tả riêng tại §12. Biểu đồ E2 thuộc Phase 05. [SPECS §9](../../../docs/SPECS.md#9-giao-diện) · [04-CONTEXT.md](04-CONTEXT.md) · [04-RESEARCH.md](04-RESEARCH.md)
+Áp dụng cho `/`, `/sales/:id`, `/login`, `/orders` và `/admin` theo WEB-01 đến WEB-07. Hợp đồng ghi nhận thiết kế đã triển khai trong 04-01 đến 04-04 và hướng dẫn phần UI của 04-05, 04-08, 04-09. Script của 04-06 và 04-07 theo đặc tả riêng tại §12. Biểu đồ E2 thuộc Phase 05. [SPECS §9](../../../../docs/SPECS.md#9-giao-diện) · [04-CONTEXT.md](04-CONTEXT.md) · [04-RESEARCH.md](04-RESEARCH.md)
 
 ## Design System
 
@@ -22,9 +22,9 @@ reviewed_at: "2026-11-18T10:23:48Z"
 | Thư viện icon | Không có package icon. Giữ vòng `ring` và SVG menu hiện có |
 | Font | Be Vietnam Pro cho tiêu đề và nội dung, sau cùng `sans-serif`. Bản Regular (400) và Medium (500) tải cục bộ |
 
-React 19, React Router 7 và Vite 8 dùng cấu trúc dự án hiện tại. Kết quả thiết kế đã chốt là `product` với `site-kind=other`, hero `product`, palette `mint-pink-accounts`, `nav-split`, `footer-dark`, `close-type`, `brand-band`, nút `solid`, dấu `ring` và `word-highlight` ở trang chủ. Tái sử dụng `Layout`, `SaleHero`, `ErrorPanel`, `ProtectedRoute`, `.wrap`, `.task-screen` và cặp `.btn--primary` / `.btn--secondary` khi phù hợp. Quyết định D-03 và manifest hiện tại xác định kit cục bộ là hệ thống giao diện của Phase 04. Cây nguồn gốc và `frontend` không có `components.json`. [frontend/DESIGN.md](../../../frontend/DESIGN.md) · [frontend/package.json](../../../frontend/package.json) · [app.css](../../../frontend/src/styles/app.css)
+React 19, React Router 7 và Vite 8 dùng cấu trúc dự án hiện tại. Kết quả thiết kế đã chốt là `product` với `site-kind=other`, hero `product`, palette `mint-pink-accounts`, `nav-split`, `footer-dark`, `close-type`, `brand-band`, nút `solid`, dấu `ring` và `word-highlight` ở trang chủ. Tái sử dụng `Layout`, `SaleHero`, `ErrorPanel`, `ProtectedRoute`, `.wrap`, `.task-screen` và cặp `.btn--primary` / `.btn--secondary` khi phù hợp. Quyết định D-03 và manifest hiện tại xác định kit cục bộ là hệ thống giao diện của Phase 04. Cây nguồn gốc và `frontend` không có `components.json`. [frontend/DESIGN.md](../../../../frontend/DESIGN.md) · [frontend/package.json](../../../../frontend/package.json) · [app.css](../../../../frontend/src/styles/app.css)
 
-Giữ sáu ảnh sản phẩm theo đường dẫn seed `/images/products/<slug>.jpg`. Dùng ảnh của đúng sản phẩm trong API, cùng tên sản phẩm dễ đọc khi ảnh thiếu hoặc tải lỗi. Tên, giá và thuộc tính là dữ liệu mua hàng. Giữ credit chung `/credits.html` và nguồn ảnh đại diện trong `frontend/ASSETS.md`. Demo tải ảnh và font từ app. [frontend/ASSETS.md](../../../frontend/ASSETS.md)
+Giữ sáu ảnh sản phẩm theo đường dẫn seed `/images/products/<slug>.jpg`. Dùng ảnh của đúng sản phẩm trong API, cùng tên sản phẩm dễ đọc khi ảnh thiếu hoặc tải lỗi. Tên, giá và thuộc tính là dữ liệu mua hàng. Giữ credit chung `/credits.html` và nguồn ảnh đại diện trong `frontend/ASSETS.md`. Demo tải ảnh và font từ app. [frontend/ASSETS.md](../../../../frontend/ASSETS.md)
 
 ## Spacing Scale
 
@@ -38,7 +38,7 @@ Giữ sáu ảnh sản phẩm theo đường dẫn seed `/images/products/<slug>
 | 2xl | 48px | Khoảng ngắt phần chính, lề `.wrap` trên tablet |
 | 3xl | 64px | Khoảng ngắt cấp trang của kit |
 
-Ngoại lệ có căn cứ trong kit hiện hữu. Dùng khoảng 12px tại `.sale-offer`, `.sale-actions` và gutter mobile để giữ nội dung liên quan gần nhau. Lề `.wrap` là 24px dưới 640px, 48px từ 640px và 80px từ 1024px để giữ hai mép thẳng hàng theo lưới đã duyệt. Kích thước thao tác tối thiểu 44px cho nút, link điều hướng và nút menu, 48px cho ô nhập. Các nhóm mới dùng 8px, 16px hoặc 24px. [system.css](../../../frontend/public/assets/system.css) · [app.css](../../../frontend/src/styles/app.css)
+Ngoại lệ có căn cứ trong kit hiện hữu. Dùng khoảng 12px tại `.sale-offer`, `.sale-actions` và gutter mobile để giữ nội dung liên quan gần nhau. Lề `.wrap` là 24px dưới 640px, 48px từ 640px và 80px từ 1024px để giữ hai mép thẳng hàng theo lưới đã duyệt. Kích thước thao tác tối thiểu 44px cho nút, link điều hướng và nút menu, 48px cho ô nhập. Các nhóm mới dùng 8px, 16px hoặc 24px. [system.css](../../../../frontend/public/assets/system.css) · [app.css](../../../../frontend/src/styles/app.css)
 
 ## Typography
 
@@ -49,7 +49,7 @@ Ngoại lệ có căn cứ trong kit hiện hữu. Dùng khoảng 12px tại `.s
 | Tiêu đề nhóm tác vụ và số liệu nổi bật trong admin | 24px | 400 | 1.2 |
 | Tiêu đề trang và tên sản phẩm hero | `--t-h1` co giãn theo viewport | 400 | 1.04 ở màn hình tác vụ, 1.104 ở hero theo recipe |
 
-Nút tái sử dụng cỡ nội dung với trọng lượng 500. Dùng chữ số tabular cho countdown và bộ đếm thay đổi. Bốn vai trò này hướng dẫn phần UI còn lại. Các biến thể hero, danh mục, footer và moment đã duyệt tiếp tục dùng đúng token responsive của kit. [system.css](../../../frontend/public/assets/system.css) · [layout.css](../../../frontend/public/assets/layout/layout.css)
+Nút tái sử dụng cỡ nội dung với trọng lượng 500. Dùng chữ số tabular cho countdown và bộ đếm thay đổi. Bốn vai trò này hướng dẫn phần UI còn lại. Các biến thể hero, danh mục, footer và moment đã duyệt tiếp tục dùng đúng token responsive của kit. [system.css](../../../../frontend/public/assets/system.css) · [layout.css](../../../../frontend/public/assets/layout/layout.css)
 
 ## Color
 
@@ -60,7 +60,7 @@ Nút tái sử dụng cỡ nội dung với trọng lượng 500. Dùng chữ s�
 | Accent (10%) | `#1f6b3a` | Nút chính nền xanh, vòng focus trên nền sáng và dải danh mục `brand-band` đã duyệt |
 | Destructive | `#a32121` | Xác nhận reset, bán vượt lớn hơn 0, tồn âm và chữ lỗi theo mẫu hiện có |
 
-Accent reserved for: nút chính xem sale, mua, đăng nhập hoặc tạo tài khoản, vòng focus trên nền sáng và dải danh mục đã duyệt. Tỷ lệ 60/30/10 hướng dẫn phân cấp trên màn hình tác vụ. Dải danh mục và footer giữ màu nền theo bố cục storefront đã duyệt. Trên nền xanh dùng chữ/vòng focus sáng của kit. Chữ nội dung `#0a0a0a`, chữ phụ `#6a6a6a` trên nền sáng và chữ chính `#f8f8f8` trên footer. Huy hiệu đồng bộ, trạng thái kho, lỗi và bán vượt có chữ hoặc số bên cạnh màu. Kiểm tra tương phản chữ thường tối thiểu 4.5:1 và vòng focus dễ thấy trên nền đang dùng. [app.css](../../../frontend/src/styles/app.css) · [system.css](../../../frontend/public/assets/system.css)
+Accent reserved for: nút chính xem sale, mua, đăng nhập hoặc tạo tài khoản, vòng focus trên nền sáng và dải danh mục đã duyệt. Tỷ lệ 60/30/10 hướng dẫn phân cấp trên màn hình tác vụ. Dải danh mục và footer giữ màu nền theo bố cục storefront đã duyệt. Trên nền xanh dùng chữ/vòng focus sáng của kit. Chữ nội dung `#0a0a0a`, chữ phụ `#6a6a6a` trên nền sáng và chữ chính `#f8f8f8` trên footer. Huy hiệu đồng bộ, trạng thái kho, lỗi và bán vượt có chữ hoặc số bên cạnh màu. Kiểm tra tương phản chữ thường tối thiểu 4.5:1 và vòng focus dễ thấy trên nền đang dùng. [app.css](../../../../frontend/src/styles/app.css) · [system.css](../../../../frontend/public/assets/system.css)
 
 ## Bố cục và tương tác theo trang
 
@@ -78,7 +78,7 @@ Accent reserved for: nút chính xem sale, mua, đăng nhập hoặc tạo tài 
 
 **Cập nhật.** Sau 04-08 và 04-09, sale và admin đọc định kỳ mỗi 2 giây qua một vòng đời đọc tuần tự. Dừng khi tab ẩn, đọc mới khi hiện lại. Rời trang, đổi sale hay đổi phiên thì dọn timer, hủy hoặc loại phản hồi cũ. “Làm mới tồn kho” hoặc “Làm mới số liệu” vẫn dùng được để đọc thủ công. Khi đọc cập nhật lỗi, giữ số đã nhận gần nhất và thời điểm đọc thành công, gắn thông báo dữ liệu đã cũ. Countdown tiếp tục theo giờ server hiệu chỉnh và về 0 đúng hạn. [04-08-PLAN.md](04-08-PLAN.md)
 
-**Theo dõi và reset.** `redisStock=null` hiện “Chưa nạp”. V2 có “Khớp số đếm” hoặc “Lệch số đếm” theo `redisInSync`; V0/V1 hiện “Không áp dụng”. Huy hiệu nói về khớp số đếm tại lúc đọc. Tạm dừng loại cả phản hồi stats đang chờ và dừng đọc tự động, tiếp tục thì đọc ngay. Nhắc người trình diễn trước E2 đóng các tab sale và đóng hoặc tạm dừng các tab admin khác. Reset chọn V0/V1/V2, mặc định mode hiện tại, hiện xác nhận ở cùng cụm. “Giữ nguyên đợt sale” đóng xác nhận. “Xác nhận reset đợt sale” chỉ gửi một POST `{ mode }`, giữ `totalQty`, khóa nút và dừng polling trong lúc xử lý. Sau phản hồi đọc lại sale và stats, rồi phục hồi trạng thái chạy/tạm dừng trước đó. Khi lỗi, hiển thị trạng thái chưa xác nhận và hành động đọc lại. Người dùng thực hiện reset giữa các lượt mua hoặc bắn tải theo WR-03. [04-09-PLAN.md](04-09-PLAN.md) · [STATE.md](../../STATE.md)
+**Theo dõi và reset.** `redisStock=null` hiện “Chưa nạp”. V2 có “Khớp số đếm” hoặc “Lệch số đếm” theo `redisInSync`; V0/V1 hiện “Không áp dụng”. Huy hiệu nói về khớp số đếm tại lúc đọc. Tạm dừng loại cả phản hồi stats đang chờ và dừng đọc tự động, tiếp tục thì đọc ngay. Nhắc người trình diễn trước E2 đóng các tab sale và đóng hoặc tạm dừng các tab admin khác. Reset chọn V0/V1/V2, mặc định mode hiện tại, hiện xác nhận ở cùng cụm. “Giữ nguyên đợt sale” đóng xác nhận. “Xác nhận reset đợt sale” chỉ gửi một POST `{ mode }`, giữ `totalQty`, khóa nút và dừng polling trong lúc xử lý. Sau phản hồi đọc lại sale và stats, rồi phục hồi trạng thái chạy/tạm dừng trước đó. Khi lỗi, hiển thị trạng thái chưa xác nhận và hành động đọc lại. Người dùng thực hiện reset giữa các lượt mua hoặc bắn tải theo WR-03. [04-09-PLAN.md](04-09-PLAN.md) · [STATE.md](../../../STATE.md)
 
 ## Copywriting Contract
 
@@ -112,7 +112,7 @@ Giữ cách gọi “đợt sale”, “tồn kho” và “đơn” nhất quá
 - Form có label nhìn thấy. Lỗi trường nối với ô nhập qua `aria-describedby` và `aria-invalid`. Nút của form thao tác được bằng Enter. Xác nhận reset có tên, nội dung và hành động hủy rõ ràng. Khi đóng vùng xác nhận, focus trở về nút mở.
 - Vùng đọc/gửi có `aria-busy` hoặc trạng thái tải tương đương. Thông báo kết quả mua và thay đổi quan trọng dùng vùng `role="status"` hoặc `role="alert"` đúng mức. Countdown dùng `role="timer"` với `aria-live="off"`. Số liệu polling và từng giây countdown đọc được khi người dùng chủ động điều hướng tới, không phát thông báo ở mọi nhịp. Ảnh có alt phù hợp, ảnh đơn kề tên trùng nội dung có thể để alt rỗng.
 - Giữ hover, hero entrance và hỗ trợ `prefers-reduced-motion` từ kit, khởi tạo và thu dọn theo route. Khi giảm chuyển động, nội dung hiển thị đầy đủ, countdown và đọc số liệu vẫn hoạt động theo hợp đồng.
-- Kiểm chứng D-25 trên app render thật ở 1440, 1024, 820, 768, 390 và kiểm tra tràn, va chạm, vùng chạm ở 320px. Xem ảnh chụp, checker/layout/perf, thao tác bàn phím và tập trung focus, font/ảnh local khi chặn mạng ngoài. Kiểm chứng 04-05/08/09 dùng API thật trong fixture và phản hồi lỗi/trễ có kiểm soát, kèm `typecheck` và `build` backend/frontend. Ghi kết quả và waiver theo công cụ thật. Lịch sử storefront `OPEN 3` và `OFF (no build active)` cùng các lỗi footer, phân loại nút close, kích thước và tải ảnh chậm vẫn nằm trong `frontend/DESIGN.md`. Giữ nguyên lịch sử gate. Waiver storefront đã ghi nhận cho lưới catalog đồng dạng, ảnh trùng đúng sản phẩm, matcher tiếng Anh, cột hero và chiều cao catalog. Waiver tác vụ đăng nhập và mua giữ form/vùng mua ngắn. Các khu vực đơn/admin áp dụng D-04 và ghi lý do từng finding nếu phát sinh. [frontend/DESIGN.md](../../../frontend/DESIGN.md) · [04-CONTEXT.md](04-CONTEXT.md)
+- Kiểm chứng D-25 trên app render thật ở 1440, 1024, 820, 768, 390 và kiểm tra tràn, va chạm, vùng chạm ở 320px. Xem ảnh chụp, checker/layout/perf, thao tác bàn phím và tập trung focus, font/ảnh local khi chặn mạng ngoài. Kiểm chứng 04-05/08/09 dùng API thật trong fixture và phản hồi lỗi/trễ có kiểm soát, kèm `typecheck` và `build` backend/frontend. Ghi kết quả và waiver theo công cụ thật. Lịch sử storefront `OPEN 3` và `OFF (no build active)` cùng các lỗi footer, phân loại nút close, kích thước và tải ảnh chậm vẫn nằm trong `frontend/DESIGN.md`. Giữ nguyên lịch sử gate. Waiver storefront đã ghi nhận cho lưới catalog đồng dạng, ảnh trùng đúng sản phẩm, matcher tiếng Anh, cột hero và chiều cao catalog. Waiver tác vụ đăng nhập và mua giữ form/vùng mua ngắn. Các khu vực đơn/admin áp dụng D-04 và ghi lý do từng finding nếu phát sinh. [frontend/DESIGN.md](../../../../frontend/DESIGN.md) · [04-CONTEXT.md](04-CONTEXT.md)
 
 ## UI Considerations
 

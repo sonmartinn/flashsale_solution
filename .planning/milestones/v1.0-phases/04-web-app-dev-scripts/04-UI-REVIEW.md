@@ -20,3 +20,5 @@
 3. Hero trang sale ở 320 px còn cắt một phần ảnh qua nếp gấp. Khu thông tin sản phẩm có chiều cao theo thuộc tính, tạo chênh lệch với quy tắc chiều cao màn hình.
 
 Màn hình đăng nhập, đơn hàng và admin ưu tiên biểu mẫu và dữ liệu tác vụ theo D-04. Trang sale giữ bố cục ảnh bên trái và cụm mua bên phải theo UI-SPEC. Các lý do này giải thích findings `no-visual` và `split-pair` tương ứng. Kết quả độc lập của công cụ và các mục chưa xử lý được ghi theo từng route. [04-UI-UAT.md](04-UI-UAT.md)
+
+Ngày 2026-12-02, Chrome qua CDP kiểm tra lại bố cục ở 320, 390, 768, 820, 1024 và 1440 px sau khi thêm liên kết kết quả vào footer. Trang chủ và admin không tràn ngang. Audit khách hàng đạt 63/63 ca, gồm bàn phím, menu hẹp, tài nguyên cục bộ và tình huống lỗi. Admin đọc số liệu, tạm dừng, làm mới tay, hủy rồi xác nhận reset trên API thử. [04-VERIFICATION.md](04-VERIFICATION.md)

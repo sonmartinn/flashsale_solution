@@ -1,8 +1,8 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "UAT 01 Test 2 (re-test of G-01-1): in cmd.exe from backend/, `set NODE_ENV=test && npm run start` / `npm run start:test` only print `[LỖI] Thiếu biến môi trường MONGODB_URI. Đặt MONGODB_URI=mongodb://127.0.0.1:27018/flashsale trong backend/.env (xem .env.example).`"
 created: 2026-11-06T08:10:00Z
-updated: 2026-11-06T08:20:00Z
+updated: 2026-12-02
 mode: find_root_cause_only
 ---
 
@@ -11,7 +11,7 @@ mode: find_root_cause_only
 hypothesis: CONFIRMED (AND-gate, two causes). (1) Environment: backend/.env does not exist on this machine, so MONGODB_URI is unset in a fresh cmd.exe and BOTH commands stop at requireVar(MONGODB_URI) before any banner. (2) Latent code/design: once (1) is fixed, running `npm run start:test` in the same cmd window still fails the expectation, because cmd's `set` keeps NODE_ENV="test " in that window and `node --env-file=.env.test` never overrides an existing variable.
 test: done (see Evidence)
 expecting: n/a
-next_action: return ROOT CAUSE FOUND to caller (diagnose-only mode)
+next_action: Đã đóng theo bằng chứng ở mục Resolution.
 bug_class: Bohrbug (deterministic, environment-dependent)
 reasoning_checkpoint:
   hypothesis: "The reported line comes from env.ts:107 requireVar(MONGODB_URI), because backend/.env is absent, no MONGODB_URI exists in any Windows env scope, and .env.test holds only NODE_ENV. Separately, start:test cannot force NODE_ENV=test when the shell already has NODE_ENV set, because Node's --env-file gives inherited variables precedence."
@@ -113,6 +113,6 @@ started: Discovered 2026-11-06 during UAT re-test after gap-closure plans 01-06.
 ## Resolution
 
 root_cause: "(1) Environment, observed: backend/.env does not exist on this machine (gitignored; Phase 1 has no bootstrap, which is DEV-01 step 6 in Phase 4; the UAT steps don't list it as a prerequisite). No MONGODB_URI is set in any Windows env scope, and .env.test holds only NODE_ENV (D-20). So `import \"dotenv/config\"` loads nothing, and loadBaseConfig() fails at its first check, requireVar(MONGODB_URI) (env.ts:107), for BOTH `set NODE_ENV=test && npm run start` and `npm run start:test` (and also for plain start/seed). The G-01-1 near-miss code is not at fault. (2) Latent code/design gap that Test 2 will hit next: start:test relies on `node --env-file=.env.test`, and Node never lets --env-file override a variable already in the environment. After `set NODE_ENV=test && ...` in an interactive cmd window, NODE_ENV=\"test \" stays set, so `npm run start:test` in that same window boots with testMode false and a near-miss warning that tells the user to run npm run start:test. helpers.ts buildChildEnv strips NODE_ENV before spawning, so no test covers this."
-fix:
-verification:
-files_changed: []
+fix: "Plan 01-09 dùng dotenv --override để đặt NODE_ENV=test kể cả khi CMD còn giữ giá trị test có dấu cách (3000b67), cập nhật lời nhắc (17fd20c) và ghi rõ điều kiện cấu hình trước khi xác minh. README đã bổ sung hướng dẫn cấu hình cho bản clone sạch."
+verification: "01-VERIFICATION.md xác nhận ca hồi quy G-01-9 và 01-UAT.md ghi người dùng đã nghiệm thu trên CMD, gồm dừng bằng Ctrl+C. 05-UAT.md ghi nhận README chạy được trên bản clone sạch với cấu hình truyền qua biến môi trường."
+files_changed: [backend/package.json, backend/src/server.ts, backend/test/integration/health.test.ts, backend/test/boot.test.ts]

@@ -2,7 +2,7 @@
 
 Một lệnh dựng và khởi động toàn bộ môi trường dev (MongoDB, Redis, backend, frontend), một lệnh dừng toàn bộ. Hành vi theo [SPECS mục 12](../docs/SPECS.md#12-script-khởi-chạy-nhanh-môi-trường-dev).
 
-> **Trạng thái kiểm thử:** Windows có bộ fixture tự động. Nghiệm thu thật trên Windows ghi ở [04-DEV-UAT.md](../.planning/phases/04-web-app-dev-scripts/04-DEV-UAT.md). **macOS: chưa chạy thử trên macOS.** Nhóm không có máy Mac. Chi tiết ở [mục Trạng thái kiểm thử](#trạng-thái-kiểm-thử).
+> **Trạng thái kiểm thử:** Windows có bộ fixture tự động. Nghiệm thu thật trên Windows ghi ở [04-DEV-UAT.md](../.planning/milestones/v1.0-phases/04-web-app-dev-scripts/04-DEV-UAT.md). **macOS: chưa chạy thử trên macOS.** Nhóm không có máy Mac. Chi tiết ở [mục Trạng thái kiểm thử](#trạng-thái-kiểm-thử).
 
 ## Lệnh
 
@@ -87,7 +87,7 @@ Script chỉ dành cho dev: `npm run dev` chạy `tsx watch` và Vite. **Không 
 
 | Nền tảng | Đã kiểm | Chưa kiểm |
 |---|---|---|
-| Windows 11, PowerShell 5.1 | Bộ fixture `node --test scripts/test/dev-scripts.test.mjs` và nghiệm thu với Docker Desktop, MongoDB, Redis và seed thật trên bản sao dùng một lần. [Kết quả từng ca](../.planning/phases/04-web-app-dev-scripts/04-DEV-UAT.md) | Ca bổ sung W12 trên dữ liệu workspace chính. |
+| Windows 11, PowerShell 5.1 | Bộ fixture `node --test scripts/test/dev-scripts.test.mjs` và nghiệm thu với Docker Desktop, MongoDB, Redis và seed thật trên bản sao dùng một lần. [Kết quả từng ca](../.planning/milestones/v1.0-phases/04-web-app-dev-scripts/04-DEV-UAT.md) | Ca bổ sung W12 trên dữ liệu workspace chính. |
 | macOS | `bash -n` cho cả ba file `.sh` (bằng bash 5.2 của Git Bash), quét tĩnh các cú pháp không có trong bash 3.2, logic sở hữu nhóm tiến trình với `ps`/`lsof`/`kill` giả, và vòng đời thật (job control, `nohup`, `lsof`, `ps`) trên Linux WSL Ubuntu với bash 5.2. `shellcheck` không có trên máy nên chưa chạy. | **Chưa chạy thử trên macOS.** Chưa chạy bằng bash 3.2 thật, chưa chạy với `ps`/`lsof`/Docker Desktop của macOS, chưa thử đóng cửa sổ Terminal. Kết quả trên Linux không thay cho macOS. |
 
 Chạy bộ fixture:

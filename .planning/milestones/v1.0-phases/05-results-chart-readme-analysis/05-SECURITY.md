@@ -36,4 +36,4 @@ created: 2026-11-21
 
 ## Rủi ro đã chấp nhận
 
-WR-01, WR-02 và WR-04 của Phase 02 được công bố cùng điều kiện áp dụng trong [phân tích E1–E4](../../../docs/analysis.md). Rà soát này ghi nhận 13 mã threat của Phase 05, tất cả có bằng chứng kiểm soát. Bằng chứng UAT cho quy trình vận hành nằm ở 05-UAT.
+WR-01, WR-02 và WR-04 của Phase 02 được công bố cùng điều kiện áp dụng trong [phân tích E1–E4](../../../../docs/analysis.md). Rà soát này ghi nhận 13 mã threat của Phase 05, tất cả có bằng chứng kiểm soát. Bằng chứng UAT cho quy trình vận hành nằm ở 05-UAT.

@@ -167,5 +167,5 @@ Rà soát mã xác nhận route kết quả mới tải lười và các luồng
 ## Giới hạn còn ghi nhận
 
 - Lịch sử cổng thiết kế là `OPEN 3`. Lượt audit công cụ ghi `OFF`, ảnh quá kích thước, khoảng trống footer và giới hạn hồ sơ trình duyệt chưa đăng nhập. Kết quả UAT xác nhận giao diện phù hợp cho demo. [04-UI-UAT.md](04-UI-UAT.md) · [04-UI-REVIEW.md](04-UI-REVIEW.md) · [04-UAT.md](04-UAT.md)
-- macOS chưa được chạy thử trực tiếp và máy không có `shellcheck`. Ca Windows bổ sung W12 vẫn mở. [04-DEV-UAT.md](04-DEV-UAT.md) · [scripts/README.md](../../../scripts/README.md)
+- macOS chưa được chạy thử trực tiếp và máy không có `shellcheck`. Ca Windows bổ sung W12 vẫn mở. [04-DEV-UAT.md](04-DEV-UAT.md) · [scripts/README.md](../../../../scripts/README.md)
 - GSD báo cảnh báo tham chiếu trong năm SUMMARY cũ. Một số tham chiếu là lệnh hoặc mẫu tên tệp, số còn lại là đường dẫn ảnh và báo cáo cục bộ từ lượt trước. Kết quả trình duyệt của lượt này được ghi theo các ca đã chạy ở trên.

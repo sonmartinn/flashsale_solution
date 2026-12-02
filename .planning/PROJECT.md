@@ -10,6 +10,12 @@ Nguồn yêu cầu duy nhất là `docs/SPECS.md`. Dự án **làm lại từ đ
 
 Dưới tải đồng thời, V1 và V2 **luôn** cho đúng `totalQty` đơn thành công, mỗi người tối đa 1 đơn, còn V0 bán quá. Điều này phải được chứng minh lặp lại bằng thí nghiệm E1 có số liệu.
 
+## Current State
+
+**v1.0 Flash Sale** hoàn tất ngày 2026-12-02 với 5 phase, 34 plan và 58 yêu cầu đã xác minh. Bản này có web demo, API mua V0/V1/V2, bộ thí nghiệm E1–E4, trang biểu đồ E2 và quy trình phục hồi Redis. Năm lượt E1 trong mỗi mode xác nhận V0 có đơn vượt và V1/V2 đều có đúng 100 đơn của 100 người khi mọi lượt mua dùng cùng mode.
+
+Audit ghi `tech_debt` với các cảnh báo về reset, tham số E1, khả năng quan sát hạ tầng và kiểm thử bổ sung. Xem [audit v1.0](milestones/v1.0-MILESTONE-AUDIT.md) và [hồ sơ milestone](MILESTONES.md).
+
 ## Requirements
 
 ### Validated
@@ -27,11 +33,12 @@ Dưới tải đồng thời, V1 và V2 **luôn** cho đúng `totalQty` đơn th
 - ✓ Thư viện tải dùng chung và thí nghiệm E1–E4 tự kiểm tra; CSV chính thức do người dùng chạy và commit: 15 lượt E1 PASS, 10 lượt E3 PASS, 60 dòng E2 VALID, E4 PASS và đối soát sạch sau sửa — Phase 3 (EXP-01…EXP-08)
 - ✓ Frontend React 19: trang chủ, đợt sale với đếm ngược và polling, đăng nhập/đăng ký, đơn cá nhân và trang theo dõi admin; giao diện được duyệt cho demo — Phase 4 (WEB-01…WEB-07)
 - ✓ Script `start`/`stop` cho PowerShell 5.1 và Bash; Windows đạt 10 ca bắt buộc, Bash đã kiểm tra cú pháp và chạy vòng đời qua WSL. Chưa chạy trực tiếp trên macOS — Phase 4 (DEV-01…DEV-05)
+- ✓ Trang kết quả nạp lười sáu biểu đồ V1–V2 từ CSV E2 đã commit — Phase 5 (WEB-08)
+- ✓ README đạt kiểm tra trên bản clone sạch Windows. Tài liệu phân tích trả lời ba câu hỏi SPECS mục 2 bằng số liệu E1–E4, nêu đánh đổi và rủi ro. Runbook phục hồi Redis đạt diễn tập check, fix và kiểm tra lại với sale V2 đóng — Phase 5 (DOC-01…DOC-05)
 
 ### Active
 
-- [ ] Biểu đồ so sánh V1 với V2 từ kết quả E2
-- [ ] README chạy được từ đầu. Tài liệu phân tích kết quả E1–E4 trong `docs/` để dùng cho báo cáo (trả lời 3 câu hỏi ở SPECS mục 2 bằng số liệu, nêu đánh đổi và rủi ro)
+Các yêu cầu đã xác minh ở trên được lưu trong [hồ sơ yêu cầu v1.0](milestones/v1.0-REQUIREMENTS.md).
 
 ### Out of Scope
 
@@ -43,6 +50,10 @@ Dưới tải đồng thời, V1 và V2 **luôn** cho đúng `totalQty` đơn th
 - Nhiều đợt sale chạy song song. Mỗi lần đo chỉ một đợt
 - Đóng gói backend và frontend vào Docker. Docker chỉ chạy MongoDB và Redis
 - MongoDB transaction. MongoDB chạy standalone. Khoảnh khắc "hết hàng giả" ở V1 là đánh đổi để bàn luận, không cần sửa
+
+## Next Milestone Goals
+
+Chưa xác định phạm vi milestone tiếp theo.
 
 ## Context
 
@@ -72,30 +83,31 @@ Dưới tải đồng thời, V1 và V2 **luôn** cho đúng `totalQty` đơn th
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Làm lại từ đầu theo `docs/SPECS.md`, GSD dẫn dắt | SPECS là nguồn yêu cầu duy nhất. Mã cũ bỏ đi | — Pending |
+| Làm lại từ đầu theo `docs/SPECS.md`, GSD dẫn dắt | SPECS là nguồn yêu cầu duy nhất. Mã cũ bỏ đi | ✓ Good — v1.0 có đủ 58/58 yêu cầu |
 | Giữ `flash_sales.mode` làm chế độ của đợt sale; `GET /sales/:id` trả `remaining` từ Redis hoặc MongoDB theo `sale.mode`; UI mua theo `sale.mode`; script tải vẫn dùng `?mode=` | V2 không giảm `remainingQty`, nên hiển thị phải biết đọc ở đâu | ✓ Good — Phase 2 (READ-03) |
 | Cache phần tĩnh của đợt sale (`salePrice`, `productId`, `startAt`, `endAt`, `status`) trong bộ nhớ Node, dùng chung cho V0/V1/V2, xóa khi reset; không cache `remainingQty` | Nếu chỉ V2 được cache thì so sánh hiệu năng không công bằng | ✓ Good — Phase 2 (một cache dùng chung, reset qua API xóa cache) |
 | `stock_movements` chỉ ghi khi bù trừ và khi reset, không ghi trong đường mua | Tránh thêm một lần ghi Mongo làm lệch số đo. Đơn thành công đã có trong `orders` | ✓ Good — Phase 2 |
 | E1 dùng script Node riêng (`fetch` + `Promise.all`); E2 dùng autocannon | autocannon `requests` phân phối user sai, unique index che mất lỗi của V0 | ✓ Good — Phase 3: CSV chính thức E1/E2 đã xác minh |
 | Không dùng MongoDB transaction ở V1 | MongoDB chạy standalone. Hoàn kho bằng `$inc` khi tạo đơn lỗi | ✓ Good — Phase 2 |
-| GSD lập kế hoạch cả phần tài liệu phân tích kết quả cho báo cáo | Người dùng muốn GSD lo cả README và tài liệu kết quả E1–E4 | — Pending |
+| GSD lập kế hoạch cả phần tài liệu phân tích kết quả cho báo cáo | Người dùng muốn GSD lo cả README và tài liệu kết quả E1–E4 | ✓ Good — Phase 5: README, phân tích, biểu đồ và runbook đã xác minh |
 | E2 tự tính p95 từ `responseTime` của từng request | autocannon chỉ có p50/p90/p97.5/p99, không có p95; giữ đúng SPECS | ✓ Good — Phase 3: percentile nearest-rank, đo riêng còn hàng/hết hàng |
-| Đổi `sale.mode` qua reset: `POST /admin/sales/:id/reset` nhận `{ mode }`, seed/CLI reset nhận `--mode` | SPECS không có cách đổi mode; cần cho demo UI và để `remaining` khớp với lần bắn tải | — Pending |
+| Đổi `sale.mode` qua reset: `POST /admin/sales/:id/reset` nhận `{ mode }`, seed/CLI reset nhận `--mode` | SPECS không có cách đổi mode; cần cho demo UI và để `remaining` khớp với lần bắn tải | ✓ Good — admin UI và harness đổi mode qua API |
 | JSON lỗi có thêm trường `code` máy đọc được (`SOLD_OUT`, `ALREADY_BOUGHT`…), HTTP status giữ theo SPECS | Hai trường hợp 409 chỉ khác nhau ở thông báo tiếng Việt | ✓ Good — Phase 2 |
 | Lỗi tạo đơn không phải E11000 thì kiểm tra `Order.exists` trước khi hoàn kho (V1, V2); V2 gặp E11000 chỉ `INCRBY`, không `SREM` | Tránh hoàn kho dư khi ghi đơn mơ hồ (timeout nhưng đã ghi) | ⚠️ Revisit — Phase 2: chấp nhận là rủi ro còn lại (UAT WR-01), ghi vào tài liệu rủi ro Phase 5 |
 | Script tải luôn reset qua API admin; CLI reset in cảnh báo về cache | Cache đợt sale nằm trong tiến trình server, CLI không xóa được | ✓ Good — Phase 3: preflight và reset trước mỗi lượt đo |
 | Ghim `react-router@^7` | `@latest` là v8, cần Node ≥22.22, phá `engines` của SPECS | ✓ Good — Phase 4: trình duyệt và build đã xác minh |
-| Đưa cả 4 mục có thể cắt (E4, biểu đồ web, trang admin, polling) vào v1, giữ thứ tự cắt của SPECS | Người dùng để Claude chọn; đúng phạm vi SPECS, cắt khi thiếu thời gian | — Pending |
+| Đưa cả 4 mục có thể cắt (E4, biểu đồ web, trang admin, polling) vào v1, giữ thứ tự cắt của SPECS | Người dùng để Claude chọn; đúng phạm vi SPECS, cắt khi thiếu thời gian | ✓ Good — cả bốn mục đã xác minh trong v1.0 |
 | `start:test` dùng `dotenv run -q --override -f .env.test` thay cho `node --env-file` | `--env-file` không ghi đè biến shell đang giữ (cmd `set NODE_ENV=test && …` để lại `"test "`); `-q` giữ boot-failure một dòng | ✓ Good — Phase 1 (UAT G-01-9) |
 | `isTestMode` so sánh thô `NODE_ENV === "test"`; `/api/health` có `testMode`, script tải kiểm tra `testMode === true` | Fail-closed khi NODE_ENV có dấu cách thừa; near-miss chỉ in `[CẢNH BÁO]` | ✓ Good — Phase 1 |
 | Service reset là factory `createSaleAdminService({ redis, onSaleReset })` | CLI truyền hook rỗng, route Phase 2 truyền `saleCache.invalidate` | ✓ Good — Phase 2 (route admin truyền `saleCache.invalidate`) |
 | `backend/.env` tạo tay bằng lệnh không in khóa trong header `.env.example`; DEV-01 tự động hóa ở Phase 4 | Không commit bí mật, không ghi đè | ✓ Good — Phase 4: fixture và nghiệm thu Windows xác nhận |
 | `?mode=` lấy từ query, không chặn khi khác `sale.mode` (D-03) | Script tải cần chọn mode độc lập. Bảo đảm V1/V2 chỉ đúng khi mọi lượt mua dùng đúng mode của đợt sale | ⚠️ Revisit — chấp nhận ở UAT Phase 2 (WR-04); báo cáo phải nêu điều kiện này |
-| Giữ mặc định ioredis `autoResendUnfulfilledCommands: true` | Chấp nhận ở UAT Phase 2 (WR-02); sau khi kết nối lại có thể gửi lại `INCRBY` hoàn kho hoặc `EVALSHA` | ⚠️ Revisit — cân nhắc trước E4, ghi vào tài liệu rủi ro Phase 5 |
+| Giữ mặc định ioredis `autoResendUnfulfilledCommands: true` | Chấp nhận ở UAT Phase 2 (WR-02); sau khi kết nối lại có thể gửi lại `INCRBY` hoàn kho hoặc `EVALSHA` | ⚠️ Revisit — đã ghi giới hạn của E4 trong `docs/analysis.md` |
 | Lỗi nghiệp vụ 409/503 trong đường mua dùng `HttpError` dựng sẵn | Không chụp stack trace dưới tải | ✓ Good — Phase 2 |
 | E2 kết luận theo tính đúng, không theo tốc độ; khi có lỗi thật chỉ yêu cầu không bán quá và ghi rõ kho chưa hết (D-25 sửa đổi) | Tránh dùng kết quả hiệu năng làm điều kiện PASS và tránh coi timeout là bằng chứng đơn chưa được tạo | ✓ Good — Phase 3: CSV chính thức đủ 60 dòng VALID, không có lỗi thật |
 | E4 chấp nhận lệch trước sửa chỉ theo hướng bán thiếu, không thiếu buyer, không bán quá; phải `reconcile --fix` và kiểm tra lại sạch (D-29 sửa đổi) | MongoDB là nguồn dữ liệu gốc; sự cố có thể để lại lượt giữ kho Redis chưa tạo được đơn | ✓ Good — Phase 3: 408/1.000 đơn, lệch 74 đơn vị bán thiếu; sửa và đối soát lại sạch |
 | Lượt đo chính thức do người dùng chạy trên máy của mình; smoke của agent không thay thế kết quả chính thức (D-33) | Giữ nguồn gốc số liệu và điều kiện đo thống nhất cho báo cáo | ✓ Good — Phase 3: E1/E2/E3 ở `e07e0db`, E4 ở `8f08e3c` |
+| Dùng audit Chrome ở sáu kích thước cho trang kết quả E2 | Chủ dự án duyệt cách nghiệm thu WEB-08 và giữ UI-SPEC | ✓ Good — Phase 5: kiểm tra biểu đồ, bảng, bàn phím và trạng thái lỗi tải chunk |
 
 ## Evolution
 
@@ -115,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-19 after Phase 4*
+*Last updated: 2026-12-02 after v1.0*

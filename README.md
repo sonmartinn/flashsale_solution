@@ -13,7 +13,7 @@
 
 `-Seed`/`--seed` xóa dữ liệu MongoDB và Redis đã cấu hình trước khi tạo dữ liệu mẫu; chỉ dùng cho môi trường dev khi chấp nhận mất dữ liệu đó. `-KeepDb`/`--keep-db` chỉ dừng backend và frontend. Chi tiết cờ, log và chẩn đoán nằm ở [scripts/README.md](scripts/README.md).
 
-Windows đã có fixture và UAT với Docker thật; xem [bằng chứng nghiệm thu Windows](.planning/phases/04-web-app-dev-scripts/04-DEV-UAT.md). Trên macOS, script mới có bằng chứng `bash -n`, quét tĩnh và vòng đời trên WSL/Linux; **chưa chạy thử runtime trên macOS**.
+Windows đã có fixture và UAT với Docker thật; xem [bằng chứng nghiệm thu Windows](.planning/milestones/v1.0-phases/04-web-app-dev-scripts/04-DEV-UAT.md). Trên macOS, script mới có bằng chứng `bash -n`, quét tĩnh và vòng đời trên WSL/Linux; **chưa chạy thử runtime trên macOS**.
 
 ## Cài đặt và chạy thủ công từ bản clone sạch
 

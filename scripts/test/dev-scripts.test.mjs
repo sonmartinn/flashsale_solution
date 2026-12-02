@@ -841,7 +841,7 @@ test("script guide and README disclose macOS status; DEV-UAT rows carry evidence
   assert.match(readme, /scripts\\start\.ps1/);
   assert.match(readme, /\.\/scripts\/start\.sh/);
 
-  const uat = await readFile(join(repo, ".planning", "phases", "04-web-app-dev-scripts", "04-DEV-UAT.md"), "utf8");
+  const uat = await readFile(join(repo, ".planning", "milestones", "v1.0-phases", "04-web-app-dev-scripts", "04-DEV-UAT.md"), "utf8");
   const rows = uat.split(/\r?\n/).filter((line) => /^\| W\d\d \|/.test(line)).map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
   const ids = rows.map((row) => row[0]);
   for (let index = 1; index <= 10; index += 1) assert.ok(ids.includes("W" + String(index).padStart(2, "0")), "thiếu ca W" + index);

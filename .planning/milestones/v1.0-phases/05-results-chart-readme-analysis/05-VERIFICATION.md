@@ -1,9 +1,9 @@
 ---
 phase: 05-results-chart-readme-analysis
 verified: 2026-11-21T08:12:05Z
-status: human_needed
+status: passed
 score: 6/6 automated requirement checks passed
-behavior_unverified: 2
+behavior_unverified: 0
 overrides_applied: 0
 covered_files:
   - .gitattributes
@@ -55,28 +55,21 @@ covered_files:
   - scripts/test/ui-browser/cdp.mjs
   - scripts/test/ui-browser/results-audit.mjs
 covered_digest: "v4:sha256:c4f0da9af090bc5e1b729e913392dfeed00cb22a5e9837368a4f805aabea6abe"
-human_verification:
-  - test: "Chạy theo README từ bản clone sạch"
-    expected: "Trên bản clone dùng một lần, trang chủ tải, /api/health trả HTTP 200 với mongo và redis đều true, và trang chủ hiện đợt sale mẫu."
-    why_human: "Plan 05-02 dành việc đi qua README trên một clone độc lập cho người dùng. Bước tạo cấu hình backend thuộc về người dùng."
-  - test: "Diễn tập runbook Redis V2 trước khi mở sale"
-    expected: "Trong môi trường diễn tập được phép, sale được giữ đóng cho tới lần check cuối có mã 0 và dòng KHỚP cho đúng sale V2. Đầu ra before, fix và after được lưu để bàn giao."
-    why_human: "Bộ test kiểm tra cơ chế sửa và quy tắc CLI. Người vận hành xác nhận việc giữ sale đóng, lượt mua đang chạy đã kết thúc và quyền mở lại."
 ---
 
 # Phase 05 — Xác minh kết quả
 
-Bốn plan có summary và commit trên `develop`. Cổng WEB-08 đã đạt theo quyết định của chủ dự án ngày 2026-11-21. Phase chờ hai ca UAT của plan 05-02.
+Bốn plan có summary và commit trên `develop`. Cổng WEB-08 đã đạt theo quyết định của chủ dự án ngày 2026-11-21. Hai ca UAT của plan 05-02 đạt ngày 2026-12-02.
 
 ## Đối chiếu yêu cầu
 
 | Yêu cầu | Bằng chứng | Kết quả |
 |---|---|---|
 | WEB-08 | Liên kết footer đi tới route công khai. Vite tạo chunk ResultsPage chứa Recharts 3.10.1. Chrome xác nhận home chỉ nạp chunk sau điều hướng, đúng sáu SVG cùng hai bảng và dữ liệu khớp CSV ở sáu kích thước. Chrome thử tải chậm, chunk bị chặn và bàn phím. | Đạt |
-| DOC-01 | README có đường khởi động nhanh và thủ công, smoke check, phương pháp đo và mức xác minh từng hệ điều hành. Test xác nhận liên kết, lệnh, hướng dẫn dừng tiến trình và thứ tự. | Đạt tự động, chờ UAT clone sạch |
+| DOC-01 | README có đường khởi động nhanh và thủ công, smoke check, phương pháp đo và mức xác minh từng hệ điều hành. UAT clone sạch trên Windows đạt cả ba kiểm tra nhanh với cấu hình truyền qua biến môi trường. | Đạt |
 | DOC-02 | Phân tích trả lời ba câu hỏi SPECS §2 bằng số E1–E4. Bảng, SVG và aggregate frontend cùng dùng đủ 60 dòng E2 đã commit. Kiểm tra hiển thị SVG xác nhận hai giai đoạn, ba chỉ số, các nhãn và chú giải. Phương pháp nêu máy, pool, bỏ xác minh JWT và giới hạn so sánh. | Đạt |
 | DOC-03 | Phân tích nêu hết hàng giả ở V1, độ mất dữ liệu AOF, khoảng giữa Lua và ghi MongoDB, trộn mode và ghi đơn mơ hồ. WR-01/02/04 được nêu rõ. | Đạt |
-| DOC-04 | Runbook giữ đóng, đợi lượt mua kết thúc, check/fix/recheck và yêu cầu `KHỚP` cho đúng sale. Suite backend xác nhận hành vi reconcile và test tài liệu xác nhận quy trình. | Đạt tự động, chờ UAT vận hành |
+| DOC-04 | Diễn tập trên sale V2 đóng xác nhận `LỆCH` với mã 2, sửa tồn kho và tập buyer, rồi `KHỚP` với mã 0 cho đúng sale. Cả ba đầu ra được lưu cục bộ. | Đạt |
 | DOC-05 | Phân tích giải thích Redis key-value cho stock/buyers và MongoDB document cho nguồn dữ liệu gốc, unique index và `attributes`. | Đạt |
 
 ## Kết quả kiểm tra
@@ -93,4 +86,4 @@ Bốn plan có summary và commit trên `develop`. Cổng WEB-08 đã đạt the
 
 ## Nghiệm thu
 
-Hai ca thủ công được lưu ở [05-UAT.md](05-UAT.md). Người dùng phụ trách các lượt đo chính thức. Bản xác minh này dùng CSV đã commit và môi trường test cách ly.
+Hai ca nghiệm thu trên môi trường cách ly được chạy tự động theo yêu cầu của người dùng. Kết quả và vị trí bằng chứng nằm trong [05-UAT.md](05-UAT.md). Báo cáo thí nghiệm dùng CSV chính thức đã commit.

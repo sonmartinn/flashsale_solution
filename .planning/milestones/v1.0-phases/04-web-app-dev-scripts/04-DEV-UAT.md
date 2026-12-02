@@ -10,7 +10,7 @@ macos_status: untested
 
 # 04-DEV-UAT — Nghiệm thu thật script dev trên Windows
 
-Danh sách kiểm thử Windows của [SPECS mục 12](../../../docs/SPECS.md#kiểm-thử), chạy bằng **Windows PowerShell 5.1** trên đường dẫn có dấu tiếng Việt và khoảng trắng.
+Danh sách kiểm thử Windows của [SPECS mục 12](../../../../docs/SPECS.md#kiểm-thử), chạy bằng **Windows PowerShell 5.1** trên đường dẫn có dấu tiếng Việt và khoảng trắng.
 
 Ngày 2026-11-18, người dùng giao Codex chạy nghiệm thu. Bản thử lấy các file đã commit qua `git archive` và nằm dưới `.dev/` của workspace. Các script PowerShell nguyên bản chạy với Node, npm, Express, Vite, MongoDB và Redis thật. Bản thử dùng project Compose, tên container và volume riêng. Lệnh đếm user được chuyển tới đúng container MongoDB thử. `npm ci` dùng cache cục bộ. File cấu hình được script tạo trong bản thử. File `backend/.env` và dữ liệu của workspace chính được giữ nguyên.
 

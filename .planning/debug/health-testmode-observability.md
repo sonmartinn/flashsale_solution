@@ -1,8 +1,8 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "health-testmode-observability: Test mode must be observable and unambiguous: GET /api/health exposes `testMode: cfg.isTestMode`; nodeEnv shows the raw NODE_ENV value (or the server warns on a near-miss NODE_ENV such as \"test \"), so a padded NODE_ENV can no longer look like test mode while x-test-user is disabled; config.test ('nodeEnv vẫn trim để hiển thị...') and health.test updated accordingly."
 created: 2026-11-05T00:00:00Z
-updated: 2026-11-05T05:30:00Z
+updated: 2026-12-02
 goal: find_root_cause_only
 ---
 
@@ -13,7 +13,7 @@ known_pattern_candidate: none (no knowledge-base.md exists; .planning/debug/ was
 hypothesis: CONFIRMED - H1. The display value `cfg.nodeEnv` and the security flag `cfg.isTestMode` are derived from two different normalisations of the same variable (trimmed via optionalVar vs raw strict equality) in backend/src/config/env.ts:121-126; both observable surfaces (banner server.ts:70, health health.controller.ts:18) print only the trimmed form, health never exposes the flag, and nothing warns on a near-miss, so "test " renders exactly like "test" while isTestMode=false.
 test: done - in-process repro (unit) + live differential boot of dist/server.js ("test " vs "test")
 expecting: n/a (confirmed)
-next_action: Return ROOT CAUSE FOUND to orchestrator (goal find_root_cause_only; no source changes)
+next_action: Đã đóng theo bằng chứng ở mục Resolution.
 
 reasoning_checkpoint:
   hypothesis: "GET /api/health and the boot banner look like test mode for NODE_ENV='test ' because env.ts:122 builds nodeEnv from the TRIMMED value (optionalVar) while env.ts:126 decides isTestMode from the RAW value, and the only surfaces (health.controller.ts:18, server.ts:70) emit nodeEnv, never isTestMode, with no near-miss branch in server.ts:56."
@@ -149,9 +149,9 @@ root_cause: |
   (1) backend/src/config/env.ts:122 derives the display field `nodeEnv` from the TRIMMED value (`optionalVar(env, "NODE_ENV") ?? "development"`) while env.ts:126 derives the security flag `isTestMode` from the RAW value (`env["NODE_ENV"] === "test"`), so for any trim-only near miss ("test ", " test", "test<TAB>", "<U+FEFF>test", "test<U+00A0>") nodeEnv is "test" while isTestMode is false;
   (2) the only observable surfaces emit the lossy display value and never the decision: GET /api/health (backend/src/controllers/health.controller.ts:15-20) returns { mongo, redis, nodeEnv, maxPoolSize } with no testMode field, and the banner (backend/src/server.ts:69-71) prints `NODE_ENV=${cfg.nodeEnv}` unquoted; server.ts:56-58 has no near-miss branch, so a rejected value produces no message at all;
   (3) this was by design and is locked in: 01-CONTEXT D-17 made `nodeEnv` the signal the Phase 3 harness uses to "confirm test mode", 01-05 truth 5 mandated "nodeEnv keeps its trimmed display value", and backend/test/config.test.ts:141-148 plus backend/test/integration/health.test.ts:54, 99, 119-130 assert exactly that shape, so no test could catch it.
-fix: (not applied - goal find_root_cause_only)
-verification: (not applicable - diagnosis only)
-files_changed: []
+fix: "Plan 01-06 đóng G-01-1. API health trả testMode và nodeEnv gốc (63fa57b). Banner in NODE_ENV có dấu nháy và cảnh báo giá trị gần khớp (e995c1f)."
+verification: "01-06-SUMMARY.md ghi ca cấu hình, health và banner. 01-VERIFICATION.md đối chiếu hợp đồng đã sửa và nghiệm thu trên CMD."
+files_changed: [backend/src/config/env.ts, backend/src/controllers/health.controller.ts, backend/src/server.ts, backend/test/config.test.ts, backend/test/integration/health.test.ts]
 suggested_fix_direction: |
   - env.ts: read `const rawNodeEnv = env["NODE_ENV"]` once; keep `isTestMode = rawNodeEnv === "test"` as the ONLY `=== "test"` literal in src (01-05 grep invariant: exactly one line, env.ts, containing env["NODE_ENV"] -> keep the expression on that line, or update the invariant deliberately); set `nodeEnv` to the raw value when non-blank (else "development"); add a BaseConfig field such as `testModeNearMiss: boolean` = !isTestMode && raw.trim().toLowerCase() equals the same "test" constant. Do NOT read process.env in server.ts (env.ts:6 invariant; the REVIEW CR-01 server.ts snippet violates both invariants).
   - health.controller.ts: add `testMode: deps.cfg.isTestMode`; update the D-17 docstring (scripts must check testMode, not nodeEnv).

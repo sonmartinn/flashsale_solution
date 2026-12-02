@@ -106,7 +106,7 @@ covered_files:
   - scripts/test/ui-browser/customer-audit.mjs
   - scripts/test/ui-browser/hook.js
   - scripts/test/ui-browser/purchase-orders.mjs
-covered_digest: "v4:sha256:5e61089a4445ffa9dae4e16fa6158d07fd3d73d51efff5c8d9dfea62191b9fe8"
+covered_digest: "v4:sha256:fb41d4ba98a9685b07ba55d5268c43215ba264fbda47dcfaa804949a770d9746"
 re_verification:
   previous_status: stale
   previous_score: 6/6
@@ -117,6 +117,8 @@ re_verification:
 ---
 
 # Phase 04 — Xác minh mục tiêu
+
+Đối chiếu hồ sơ ngày 2026-12-02 bổ sung trạng thái hoàn tất cho hai báo cáo UAT sau khi kiểm tra DEV-05 và kết quả duyệt giao diện. Dấu kiểm bao phủ được cập nhật vì hai báo cáo thay đổi. Các quan sát, kết quả từng ca và giới hạn nghiệm thu vẫn được ghi như trước.
 
 Xác minh lại 9/9 plan và 12/12 yêu cầu WEB-01–WEB-07, DEV-01–DEV-05 sau khi Phase 05 thêm trang kết quả E2 và sửa tài liệu. Nhóm có thể trình diễn trang chủ, tài khoản, luồng mua, đơn cá nhân và màn hình admin trên trình duyệt. Cặp script Windows đã qua nghiệm thu trên đường dẫn có dấu và khoảng trắng. Cặp script Bash đã qua kiểm tra tương thích, cú pháp và vòng đời trên WSL. [04-UI-UAT.md](04-UI-UAT.md) · [04-DEV-UAT.md](04-DEV-UAT.md)
 

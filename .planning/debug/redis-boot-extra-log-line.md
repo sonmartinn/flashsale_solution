@@ -1,8 +1,8 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "redis-boot-extra-log-line: With only flashsale-redis stopped, `npm run start` exits 1 with a single Vietnamese [LỖI] line naming Redis 127.0.0.1:6379; the ioredis 'error' listener ('[Redis] mất kết nối: ...') must not add a second line during the startup connect, while still logging runtime disconnects after boot (rate-limited as today). User asked for a thorough fix: cover every startup failure path (Redis refused, Redis timeout, and Mongo/port failures if any listener logs there too) with a test that asserts exactly one stderr line."
 created: 2026-11-05T04:46:50Z
-updated: 2026-11-05T05:20:00Z
+updated: 2026-12-02
 goal: find_root_cause_only
 gap: G-01-2 (01-UAT.md test 2 case c)
 ---
@@ -13,7 +13,7 @@ bug_class: Bohrbug (deterministic; reproduced 100% on every Redis connect-failur
 hypothesis: CONFIRMED. createRedis() attaches its console.error "error" listener at construction, ungated by boot phase. ioredis 6 always emits "error" on the client BEFORE connect() rejects, so the listener prints "[Redis] mất kết nối: ..." and then server.ts's catch prints "[LỖI] ...".
 test: done (live repro + 7 failure-flavor probes + runtime-preservation probe)
 expecting: n/a
-next_action: Return ROOT CAUSE FOUND to the orchestrator (diagnose-only). The fix goes to plan-phase --gaps for G-01-2.
+next_action: Đã đóng theo bằng chứng ở mục Resolution.
 
 reasoning_checkpoint:
   hypothesis: "The extra stderr line comes from the logging 'error' listener in createRedis() (backend/src/config/redis.ts:19-24). It is active from construction, so it fires during the startup connectRedis(). ioredis emits the socket error as an 'error' event first, then rejects connect() with a generic 'Connection is closed.' on the following 'close'. lastLoggedAt starts at 0, so that first startup error always passes the 10 s rate limiter and prints before fail() prints [LỖI]."
@@ -118,6 +118,6 @@ started: Discovered during UAT 2026-11-05 (present since redis.ts listener was w
 ## Resolution
 
 root_cause: "backend/src/config/redis.ts createRedis() attaches its logging 'error' listener (console.error '[Redis] mất kết nối: ...', lines 19-24) at construction, with no boot-phase gating and lastLoggedAt=0. ioredis 6 always emits the connection error as an 'error' event BEFORE connectRedis()'s client.connect() rejects (with a generic 'Connection is closed.'). So during the startup connect the listener prints one line, then the caller's catch prints the [LỖI] line via fail(). Contributing precondition (AND-gate): that ioredis event-before-reject order is fixed library behaviour, so the listener gating is the only fixable cause. Affects every Redis startup failure flavor (ECONNREFUSED, ETIMEDOUT, ENOTFOUND, ECONNRESET, RESP parse error, NOAUTH) and all three entry points that share createRedis/connectRedis: server.ts, scripts/seed.ts, scripts/reset.ts."
-fix: "(diagnose-only, not applied) See Suggested Fix Direction in the return."
-verification: "(not applicable: diagnose-only)"
-files_changed: []
+fix: "Plan 01-08 đóng G-01-2. Commit 2352665 chỉ bật log lỗi Redis sau khi kết nối thành công. Commit b8c390d giới hạn thời gian toàn bộ bước khởi động Redis."
+verification: "01-08-SUMMARY.md ghi các ca đếm chính xác dòng stderr và giữ log lỗi khi Redis mất kết nối lúc chạy. 01-VERIFICATION.md ghi thêm chuỗi health 200 → 503 → 200 qua Redis proxy đạt."
+files_changed: [backend/src/config/redis.ts, backend/test/integration/health.test.ts, backend/test/integration/redis-boot.test.ts]

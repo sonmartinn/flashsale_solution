@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Results Chart, README & Analysis
 status: verifying
-stopped_at: Phase 05 passed automated verification and awaits two UAT checks
-last_updated: "2026-11-21T08:12:05Z"
-last_activity: 2026-11-21
-last_activity_desc: Phase 05 execution finished and UAT is pending
-state_head: 07a7a0f02ce869bd3227c8aab3b16390ab55fc9c
+stopped_at: Phase 03 reverified, Phase 04 verification stale, Phase 05 awaiting two UAT checks
+last_updated: "2026-12-02T09:20:50.878Z"
+last_activity: 2026-12-02
+last_activity_desc: Phase 03 complete, transitioned to Phase 05
+state_head: 08f0f1311998dbbbcd0eedaa7996d63bc1b84b87
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 3
   total_plans: 34
   completed_plans: 34
-  percent: 80
+  percent: 60
 ---
 
 # Project State
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-11-19)
 
 ## Current Position
 
-Phase: 05 (Results Chart, README & Analysis) — VERIFYING
+Phase: 05 — Results Chart, README & Analysis
 Plan: 4 of 4
-Status: Verifying Phase 05, awaiting human UAT
-Last activity: 2026-11-21 — Wave 4 đã hợp nhất và kiểm tra tự động đạt
+Status: Phase 05 chờ hai ca nghiệm thu thủ công
+Last activity: 2026-12-02 — Phase 03 xác minh lại đạt
 
-Progress: [████████░░] 80% (4/5 phases), 34/34 plans đã thực hiện. Phase 05 chờ nghiệm thu README và runbook.
+Progress: [██████░░░░] 60% (3/5 phase đã xác minh), 34/34 plan đã thực hiện. Phase 04 cần xác minh lại. Phase 05 chờ nghiệm thu README và runbook.
 
 ## Performance Metrics
 
@@ -78,8 +78,8 @@ None yet.
 
 ### Blockers/Concerns
 
-- Code freeze 2026-12-06: Phase 01–04 đã đóng. CSV chính thức E1–E4 và bản demo đã xác minh là đầu vào cho Phase 05.
-- [Phase 3] Regression 2026-11-13 đạt: 289 loadtest, 172 unit backend, 200 integration; backend/loadtest typecheck và backend build đạt. Báo cáo: `03-REGRESSION.md`, `03-VERIFICATION.md`.
+- Code freeze 2026-12-06. Phase 01–03 đã đạt xác minh. Báo cáo Phase 04 cần xác minh lại. CSV chính thức E1–E4 và bản demo là đầu vào cho Phase 05.
+- [Phase 3] Xác minh lại ngày 2026-12-02 đạt 51/51 tiêu chí. Backend đạt typecheck, build, 172 ca unit và 200 ca tích hợp. Loadtest đạt typecheck và 289 ca kiểm thử. Xem `03-VERIFICATION.md`.
 - [Phase 4] Nghiên cứu dev scripts đã hoàn tất trong 04-RESEARCH.md (PowerShell 5.1, bash 3.2, tiến trình nền, ownership và kiểm tra cổng). Kế hoạch có checkpoint xác minh package trước cài đặt và UAT Windows thật ở 04-07; macOS phải ghi rõ nếu chỉ kiểm tra cú pháp.
 - [Phase 4] 04-01/02/03 đã duyệt và hoàn tất. 04-03 còn các phát hiện về bố cục, ảnh lớn và ảnh đến muộn khi mạng chậm. Gate OFF, lịch sử OPEN3. Xem frontend/DESIGN.md và 04-03-SUMMARY.md.
 - [Phase 4] 04-04, 04-05 và 04-06 hoàn tất. Lượt fixture UI cũ dùng MongoDB flashsale_test_ui_13440 và Redis DB 13. Lock đã được lưu riêng sau khi xác nhận PID cũ đã thoát và cổng 5000 trống.
@@ -111,6 +111,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-21T08:12:05Z
-Stopped at: Phase 05 automated checks passed, awaiting two UAT checks
+Last session: 2026-12-02T09:20:50.878Z
+Stopped at: Phase 03 reverified, Phase 04 verification stale, Phase 05 awaiting two UAT checks
 Resume file: .planning/phases/05-results-chart-readme-analysis/05-UAT.md

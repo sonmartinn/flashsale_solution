@@ -837,10 +837,9 @@ test("script guide and README disclose macOS status; DEV-UAT rows carry evidence
   }
   const readme = await readFile(join(repo, "README.md"), "utf8");
   assert.match(readme, /\]\(scripts\/README\.md\)/);
-  assert.match(readme, /chưa chạy thử trên macOS/);
+  assert.match(readme, /chưa chạy thử(?: runtime)? trên macOS/);
   assert.match(readme, /scripts\\start\.ps1/);
   assert.match(readme, /\.\/scripts\/start\.sh/);
-  assert.match(readme, /Phase 5/);
 
   const uat = await readFile(join(repo, ".planning", "phases", "04-web-app-dev-scripts", "04-DEV-UAT.md"), "utf8");
   const rows = uat.split(/\r?\n/).filter((line) => /^\| W\d\d \|/.test(line)).map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));

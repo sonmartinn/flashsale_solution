@@ -58,6 +58,12 @@ npm run dev
 2. Gửi GET đến [http://localhost:5000/api/health](http://localhost:5000/api/health). HTTP 200 với `"mongo": true` và `"redis": true` xác nhận cả hai kho đã sẵn sàng.
 3. Trên trang chủ, xác nhận đợt sale mẫu xuất hiện.
 
+### Reset đợt sale
+
+Khi backend đang chạy, admin dùng API `POST /api/admin/sales/:id/reset`. API chờ các lượt mua đang xử lý của đợt đó hoàn tất. Trong thời gian chờ và thực hiện reset, lượt mua mới và yêu cầu reset trùng của cùng đợt nhận HTTP 409 với mã `SALE_RESETTING`.
+
+Để reset bằng CLI, dừng backend và giữ MongoDB, Redis hoạt động. Chạy `npm run reset -- --sale <saleId>` trong `backend/`, rồi khởi động lại backend sau khi lệnh hoàn tất.
+
 ## Chạy thí nghiệm
 
 Không đo trên `npm run dev`. Nếu khởi động thủ công, nhấn Ctrl+C trong hai terminal dev để giải phóng cổng 5000 và 5173. Nếu dùng script khởi động nhanh, dừng hai dev server và giữ cơ sở dữ liệu bằng lệnh sau.

@@ -12,7 +12,7 @@ import { CliArgsError, RESET_USAGE, parseResetArgs, type ResetArgs } from "./cli
 
 // Câu lệnh đầu tiên của script (các module import ở trên không in gì), in ở MỌI lần chạy, kể cả khi tham số sai hoặc reset thất bại (DATA-05)
 console.warn(
-  "[CẢNH BÁO] Lệnh này không xóa được cache đợt sale trong tiến trình backend đang chạy. Script đo tải phải reset qua API POST /api/admin/sales/:id/reset (hoặc khởi động lại backend).",
+  "[CẢNH BÁO] Lệnh này không xóa được cache đợt sale trong tiến trình backend đang chạy. Hãy dừng backend trước khi chạy lệnh. Khi backend đang chạy, hãy reset qua API POST /api/admin/sales/:id/reset.",
 );
 
 let args: ResetArgs;

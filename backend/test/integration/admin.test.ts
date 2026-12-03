@@ -2,12 +2,12 @@
 // (ADMIN-01, ADMIN-02, BUY-02, D-24, D-25, D-34).
 // Cần "docker compose up -d --wait". Dùng database flashsale_test_admin_<pid> và Redis db 10 (không bao giờ db 0).
 // Mỗi case tự tạo đợt sale riêng qua createSale nên không case nào phụ thuộc case khác.
-import { after, before, describe, it } from "node:test";
+import { after, before, describe, it, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { Types } from "mongoose";
 import type { Redis } from "ioredis";
 import { buyersKey, stockKey } from "../../src/config/redis.js";
-import { FlashSale, Product, StockMovement, ensureIndexes, type SaleMode, type SaleStatus } from "../../src/models/index.js";
+import { FlashSale, Order, Product, SALE_MODES, StockMovement, ensureIndexes, type SaleMode, type SaleStatus } from "../../src/models/index.js";
 import { createAuthService } from "../../src/services/auth.service.js";
 import { registerBuyScript } from "../../src/services/lua.js";
 import { createReconcileService } from "../../src/services/reconcile.service.js";
@@ -48,12 +48,35 @@ function newUserId(): string {
   return String(new Types.ObjectId());
 }
 
+/** Giữ thao tác tại một mốc xác định mà vẫn dùng lệnh ghi của model thật. */
+function pauseAt(t: TestContext) {
+  let enter!: () => void;
+  let release!: () => void;
+  const entered = new Promise<void>((resolve) => { enter = resolve; });
+  const resumed = new Promise<void>((resolve) => { release = resolve; });
+  t.after(release);
+  return {
+    async waitForEntry(request: Promise<Response>) {
+      await Promise.race([
+        entered,
+        request.then((res) => assert.fail(`Yêu cầu mua trả ${res.status} trước mốc chờ`)),
+      ]);
+    },
+    release,
+    async wait() {
+      enter();
+      await resumed;
+    },
+  };
+}
+
 describe("admin.test", () => {
   let redis: Redis;
   let app: StartedApp;
   let productId: Types.ObjectId;
   let adminToken: string;
   let userToken: string;
+  const saleIds: string[] = [];
 
   /** Tạo đợt sale mới (mặc định đang mở) và nạp kho Redis tương ứng; trả id chữ thường. */
   async function createSale(opts: {
@@ -75,6 +98,7 @@ describe("admin.test", () => {
       mode: opts.mode,
     });
     const id = String(sale._id);
+    saleIds.push(id);
     await redis.set(stockKey(id), String(opts.qty));
     await redis.del(buyersKey(id));
     return id;
@@ -176,8 +200,11 @@ describe("admin.test", () => {
 
   after(async () => {
     await app?.close();
-    await redis.flushdb();
-    await dropTestDatabaseAndDisconnect(redis);
+    try {
+      if (saleIds.length > 0) await redis.del(...saleIds.flatMap((id) => [stockKey(id), buyersKey(id)]));
+    } finally {
+      await dropTestDatabaseAndDisconnect(redis);
+    }
   });
 
   describe("tracer: reset qua HTTP", () => {
@@ -338,6 +365,119 @@ describe("admin.test", () => {
         else assert.equal(s["redisInSync"], null);
       }
     });
+  });
+
+  describe("WR-03: reset cạnh tranh với lượt mua trên MongoDB và Redis thật", () => {
+    const totalQty = 10;
+
+    function startCompetingResets(saleId: string, pending: Promise<Response>[]) {
+      const resets = [reset(saleId), reset(saleId.toUpperCase())];
+      pending.push(...resets);
+      return resets;
+    }
+
+    async function expectResetResult(resets: Promise<Response>[]): Promise<void> {
+      const responses = await Promise.all(resets);
+      assert.deepEqual(responses.map((res) => res.status).sort(), [200, 409]);
+    }
+
+    async function expectRestoredSale(saleId: string): Promise<void> {
+      const sale = await FlashSale.findById(saleId).lean();
+      assert.equal(sale?.remainingQty, totalQty);
+      assert.equal(await Order.countDocuments({ saleId }), 0);
+      assert.equal(await redis.get(stockKey(saleId)), String(totalQty));
+      assert.equal(await redis.scard(buyersKey(saleId)), 0);
+      const movements = await StockMovement.find({ saleId }, { reason: 1, delta: 1, _id: 0 }).lean();
+      assert.deepEqual(movements, [{ reason: "reset", delta: totalQty }]);
+    }
+
+    for (const mode of SALE_MODES) {
+      it(`${mode}: reset đợi ghi đơn, chặn lượt mua mới và cho mua lại sau reset`, { timeout: 10_000 }, async (t) => {
+        const saleId = await createSale({ qty: totalQty, mode });
+        const userId = newUserId();
+        const order = pauseAt(t);
+        const createOrder = Order.create.bind(Order);
+        t.mock.method(Order, "create", async (input: Record<string, unknown>) => {
+          await order.wait();
+          return createOrder(input);
+        });
+
+        const oldBuy = buy(saleId, mode, userId);
+        const pending = [oldBuy];
+        try {
+          await order.waitForEntry(oldBuy);
+          const resets = startCompetingResets(saleId, pending);
+          // Phản hồi reset trùng xác nhận reset đầu đã vào cổng và đang chờ lượt mua cũ.
+          await expectError(await Promise.race(resets), 409, "SALE_RESETTING");
+          await expectError(await buy(saleId, mode), 409, "SALE_RESETTING");
+          const beforeReset = await stats(saleId);
+          assert.equal(beforeReset["mongoRemaining"], mode === "v2" ? totalQty : totalQty - 1);
+          assert.equal(beforeReset["redisStock"], mode === "v2" ? totalQty - 1 : totalQty);
+          assert.equal(beforeReset["redisBuyers"], mode === "v2" ? 1 : 0);
+          assert.equal(await StockMovement.countDocuments({ saleId, reason: "reset" }), 0);
+
+          order.release();
+          const bought = await oldBuy;
+          assert.equal(bought.status, 201, await bought.text());
+          await expectResetResult(resets);
+          await expectRestoredSale(saleId);
+
+          const nextBuy = await buy(saleId, mode, userId);
+          assert.equal(nextBuy.status, 201, await nextBuy.text());
+          assert.equal(await Order.countDocuments({ saleId }), 1);
+        } finally {
+          order.release();
+          await Promise.allSettled(pending);
+        }
+      });
+    }
+
+    for (const mode of ["v1", "v2"] as const) {
+      it(`${mode}: reset đợi hoàn kho và ghi nhật ký khi MongoDB trả E11000`, { timeout: 10_000 }, async (t) => {
+        const saleId = await createSale({ qty: totalQty, mode });
+        const order = pauseAt(t);
+        const journal = pauseAt(t);
+        const createOrder = Order.create.bind(Order);
+        const createMovement = StockMovement.create.bind(StockMovement);
+        t.mock.method(Order, "create", async (input: Record<string, unknown>) => {
+          await order.wait();
+          // Ghi trước một đơn cùng người mua để chỉ mục unique của MongoDB trả E11000.
+          await createOrder(input);
+          return createOrder(input);
+        });
+        t.mock.method(StockMovement, "create", async (input: Record<string, unknown>) => {
+          if (input["reason"] === `compensate_${mode}`) await journal.wait();
+          return createMovement(input);
+        });
+
+        const oldBuy = buy(saleId, mode);
+        const pending = [oldBuy];
+        try {
+          await order.waitForEntry(oldBuy);
+          const resets = startCompetingResets(saleId, pending);
+          await expectError(await Promise.race(resets), 409, "SALE_RESETTING");
+          const stockField = mode === "v1" ? "mongoRemaining" : "redisStock";
+          assert.equal((await stats(saleId))[stockField], totalQty - 1);
+
+          order.release();
+          await journal.waitForEntry(oldBuy);
+          const afterRefund = await stats(saleId);
+          assert.equal(afterRefund[stockField], totalQty);
+          assert.equal(afterRefund["orders"], 1);
+          await expectError(await buy(saleId, mode), 409, "SALE_RESETTING");
+          assert.equal(await StockMovement.countDocuments({ saleId, reason: "reset" }), 0);
+
+          journal.release();
+          await expectError(await oldBuy, 409, "ALREADY_BOUGHT");
+          await expectResetResult(resets);
+          await expectRestoredSale(saleId);
+        } finally {
+          order.release();
+          journal.release();
+          await Promise.allSettled(pending);
+        }
+      });
+    }
   });
 
   describe("chu trình kiểu E1: reset qua API, bắn song song, đọc stats, đối chiếu", () => {

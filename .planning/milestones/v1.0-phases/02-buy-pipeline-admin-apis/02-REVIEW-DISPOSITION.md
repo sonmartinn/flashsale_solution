@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Reset and refunds are not fenced against in-flight buys, so a reset can start the next run already oversold"
   - id: WR-06
     severity: warning
@@ -15,6 +15,10 @@ findings:
     severity: warning
     disposition: open
     title: "E1 nhận số user lớn hơn ngân sách cổng nên luôn chờ rồi INVALID trước khi bắn"
+  - id: WR-08
+    severity: warning
+    disposition: open
+    title: "Reset vẫn có thể chạy sau khi yêu cầu hết hạn trong lúc chờ lượt mua cũ"
   - id: WR-01
     severity: warning
     disposition: deferred
@@ -56,17 +60,18 @@ findings:
     disposition: open
     title: "Admin reset silently ignores a non-JSON body"
 open: 10
-total: 13
-recorded: 2026-11-12T04:16:37.852Z
+total: 14
+recorded: 2026-12-03
 ---
 
 # Phase 02: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-03 | warning | open | - |
+| WR-03 | warning | fixed | PR #3 (`6d8882e`), xác minh với một tiến trình backend |
 | WR-06 | warning | open | - |
 | WR-07 | warning | open | - |
+| WR-08 | warning | open | Rà soát lại sau PR #3 |
 | WR-01 | warning | deferred | Người dùng chấp nhận rủi ro tại 02-UAT test 1; ghi vào tài liệu rủi ro Phase 5 theo STATE.md/PROJECT.md; không phải đã sửa. |
 | WR-02 | warning | deferred | Người dùng chấp nhận rủi ro tại 02-UAT test 2; cân nhắc trước E4 và ghi vào tài liệu rủi ro Phase 5 theo STATE.md/PROJECT.md; không phải đã sửa. |
 | WR-04 | warning | deferred | Người dùng chấp nhận D-03 tại 02-UAT test 3; Phase 5 phải nêu điều kiện mọi lượt mua dùng đúng sale.mode; không phải đã sửa. |

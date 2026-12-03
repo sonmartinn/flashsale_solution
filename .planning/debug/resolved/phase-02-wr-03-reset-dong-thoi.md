@@ -2,16 +2,16 @@
 status: resolved
 trigger: "Phase 02 WR-03 reset đồng thời với mua"
 created: 2026-12-03T08:28:09Z
-updated: 2026-12-03T09:29:50Z
+updated: 2026-12-03T10:01:47Z
 ---
 
 ## Current Focus
 
 bug_class: concurrency
 hypothesis: Reset có thể đặt lại trạng thái trong khi một lượt mua đã trừ kho còn chờ ghi đơn hoặc bù trừ.
-test: Bộ hồi quy qua router Express kiểm soát thời điểm đọc cache, ghi đơn, hoàn kho và ghi nhật ký trên MongoDB và Redis giả.
+test: Bộ hồi quy qua router Express kiểm soát thời điểm đọc cache, ghi đơn, hoàn kho và ghi nhật ký. Bộ tích hợp bổ sung chạy đường mua và reset với MongoDB và Redis thật.
 expecting: Reset ghi sau khi các lượt mua trước đó kết thúc. Lượt mua mới nhận 409 SALE_RESETTING trong toàn bộ thời gian reset.
-next_action: Đã đóng phiên theo kết quả kiểm thử tự động sau khi người dùng xác nhận.
+next_action: Đã bổ sung kiểm thử cạnh tranh trên MongoDB và Redis thật theo yêu cầu của người dùng.
 
 reasoning_checkpoint:
   hypothesis: Hai đường ghi có cùng saleId thiếu điều phối nên một lượt mua của đợt cũ có thể ghi đơn hoặc hoàn kho vào đợt vừa reset.
@@ -21,7 +21,7 @@ reasoning_checkpoint:
     - Mã API chỉ chia sẻ callback xóa cache và reset thực hiện các bước ghi MongoDB, Redis riêng.
   falsification_test: Nếu reset trên mã gốc luôn chờ dẫu đã khởi động và thao tác mua cũ vẫn bị giữ tại bước ghi đơn hoặc hoàn kho, giả thuyết sai.
   fix_rationale: Dùng bộ điều phối theo saleId chuẩn hóa trong mỗi API app. Chặn lượt mua mới trước khi chờ, giữ lượt mua cũ đến hết phần ghi đơn hoặc hoàn kho và giữ trạng thái reset qua bước xóa cache.
-  blind_spots: Chưa chạy kịch bản trên cơ sở dữ liệu thật. Điều phối áp dụng trong một tiến trình API theo phạm vi đã duyệt, CLI chỉ dùng khi backend đã dừng.
+  blind_spots: Kiểm thử tích hợp chạy trong một tiến trình API. CLI chỉ dùng khi backend đã dừng.
   candidate_causes:
     - "code: Luồng mua và luồng reset không quy định thứ tự khi dùng cùng saleId."
     - "environment: Độ trễ MongoDB hoặc Redis có thể kéo dài cửa sổ xen kẽ. Trạng thái sai đã tái hiện bằng các promise điều khiển được, nên không phụ thuộc máy hoặc cấu hình cụ thể."
@@ -97,7 +97,16 @@ verification:
   guardrail_verdict: accepted
   typecheck_and_build: Typecheck đạt ở backend, frontend và loadtest. Build đạt ở backend và frontend.
   test_runner: tsx lỗi uv_os_get_passwd trong sandbox Windows. Dùng tsc biên dịch test và Node chạy JavaScript.
-  live_verification: Chưa chạy ca cạnh tranh trên MongoDB và Redis thật hoặc đo lại E1–E4.
+  live_verification:
+    suite: backend/test/integration/admin.test.ts
+    result: pass
+    stores: MongoDB 7.0 tại 127.0.0.1:27018 và Redis 7.4 tại 127.0.0.1:6379 qua Docker Compose.
+    isolation: MongoDB flashsale_test_admin_<pid> và các khóa của sale thử trong Redis db 10. Dọn database test và các khóa đã tạo sau khi chạy.
+    cases: Năm ca qua HTTP. V0/V1/V2 đợi ghi đơn. V1/V2 đợi hoàn kho và ghi nhật ký khi chỉ mục MongoDB trả E11000. Điểm dừng kiểm soát thứ tự, các lệnh ghi dùng model và client thật.
+    observations: Yêu cầu mua mới và reset trùng nhận 409 SALE_RESETTING. Sau reset, MongoDB và Redis cùng có kho 10, số đơn và số người mua trên Redis đều bằng 0, nhật ký chỉ còn biến động reset. Cùng người dùng mua được sau reset trong cả ba mode.
+    repeated_runs: Bộ admin đạt 21/21. Năm ca WR-03 đạt trong ba lượt chạy lại riêng. Lượt chạy chung các bộ admin, buy, compensation, reset và sale-reset-race đạt 96/96.
+    sensitivity_check: Bỏ await trước buyHandlers trong một bản JavaScript thử khiến cả năm ca thất bại. Quan sát được một đơn cũ còn lại ở V2 và một lần hoàn kho V2 đưa kho lên 11 thay vì 10.
+    test_runner: Dùng tsc biên dịch và Node chạy JavaScript vì tsx lỗi uv_os_get_passwd trong sandbox Windows. Lượt chạy chung 96 ca dùng tsx ngoài sandbox.
   closure: Người dùng xác nhận đóng phiên theo kết quả tự động ngày 2026-12-03.
 files_changed:
   - backend/src/services/sale-operation-gate.ts
@@ -108,6 +117,7 @@ files_changed:
   - backend/src/utils/http-error.ts
   - backend/scripts/reset.ts
   - backend/test/sale-reset-race.test.ts
+  - backend/test/integration/admin.test.ts
   - README.md
 
 ## Ngăn tái diễn

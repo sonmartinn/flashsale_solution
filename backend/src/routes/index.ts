@@ -6,6 +6,7 @@ import { createCatalogService } from "../services/catalog.service.js";
 import { createPurchaseService } from "../services/purchase.service.js";
 import { createSaleAdminService } from "../services/sale-admin.service.js";
 import { createSaleCache } from "../services/sale-cache.js";
+import { createSaleOperationGate } from "../services/sale-operation-gate.js";
 import { createAdminRouter } from "./admin.routes.js";
 import { createAuthRouter } from "./auth.routes.js";
 import { createOrderRouter } from "./order.routes.js";
@@ -19,9 +20,10 @@ export function createApiRouter(deps: AppDeps): Router {
   const auth = createAuthMiddleware(deps);
   // Đúng MỘT cache tĩnh cho mỗi app, ba mode cùng đọc qua nó (D-16). Reset phải gọi saleCache.invalidate.
   const saleCache = createSaleCache();
-  const purchase = createPurchaseService({ redis: deps.redis, saleCache });
+  const saleOperations = createSaleOperationGate();
+  const purchase = createPurchaseService({ redis: deps.redis, saleCache, saleOperations });
   // Reset qua API dùng CÙNG service với npm run reset (D-09) và xóa CÙNG cache mà purchase đọc (BUY-02, D-17).
-  const saleAdmin = createSaleAdminService({ redis: deps.redis, onSaleReset: saleCache.invalidate });
+  const saleAdmin = createSaleAdminService({ redis: deps.redis, saleOperations, onSaleReset: saleCache.invalidate });
   // Đường đọc (sản phẩm, đợt sale, đơn của tôi) đọc MongoDB mới, không qua saleCache (D-19).
   const catalog = createCatalogService({ redis: deps.redis });
   router.get("/health", createHealthController(deps));

@@ -15,6 +15,7 @@ import {
   type CreateOrderInput,
 } from "./order.service.js";
 import type { SaleCache } from "./sale-cache.js";
+import { createSaleOperationGate, type SaleOperationGate } from "./sale-operation-gate.js";
 
 /** Kết quả nghiệp vụ; controller đổi sang HTTP ở MỘT bảng duy nhất (D-06). */
 export type BuyResult =
@@ -24,6 +25,7 @@ export type BuyResult =
   | { kind: "not_loaded" };
 
 export interface BuyInput {
+  /** ObjectId đã chuẩn hóa trước khi gọi service. */
   saleId: string;
   userId: string;
   mode: SaleMode;
@@ -37,6 +39,7 @@ export interface PurchaseService {
 export interface PurchaseDeps {
   redis: Redis;
   saleCache: SaleCache;
+  saleOperations?: SaleOperationGate;
   /** Mặc định là createOrder dùng chung; test truyền hàm khác để giả lập lỗi ghi đơn. */
   createOrder?: CreateOrderFn;
   /**
@@ -69,6 +72,7 @@ function errorMessage(e: unknown): string {
 export function createPurchaseService({
   redis,
   saleCache,
+  saleOperations = createSaleOperationGate(),
   createOrder = defaultCreateOrder,
   findOrder = defaultFindOrder,
 }: PurchaseDeps): PurchaseService {
@@ -221,19 +225,25 @@ export function createPurchaseService({
   };
 
   async function buy({ saleId, userId, mode, qty }: BuyInput): Promise<BuyResult> {
-    const sale = await saleCache.get(saleId);
-    if (sale === null) throw new HttpError(404, "Không tìm thấy đợt sale", "NOT_FOUND");
+    const finishBuy = saleOperations.beginBuy(saleId);
+    try {
+      const sale = await saleCache.get(saleId);
+      if (sale === null) throw new HttpError(404, "Không tìm thấy đợt sale", "NOT_FOUND");
 
-    // Một lần Date.now() cho cả hai phép so sánh (D-05)
-    const now = Date.now();
-    if (sale.status === "ended" || now > sale.endAt) {
-      throw new HttpError(400, "Đợt sale đã kết thúc", "SALE_NOT_ACTIVE");
-    }
-    if (sale.status !== "active" || now < sale.startAt) {
-      throw new HttpError(400, "Đợt sale chưa bắt đầu", "SALE_NOT_ACTIVE");
-    }
+      // Một lần Date.now() cho cả hai phép so sánh (D-05)
+      const now = Date.now();
+      if (sale.status === "ended" || now > sale.endAt) {
+        throw new HttpError(400, "Đợt sale đã kết thúc", "SALE_NOT_ACTIVE");
+      }
+      if (sale.status !== "active" || now < sale.startAt) {
+        throw new HttpError(400, "Đợt sale chưa bắt đầu", "SALE_NOT_ACTIVE");
+      }
 
-    return buyHandlers[mode]({ saleId, userId, productId: sale.productId, price: sale.salePrice, qty, mode });
+      // Chờ cả ghi đơn và bù trừ trước khi báo cho reset rằng lượt mua đã kết thúc.
+      return await buyHandlers[mode]({ saleId, userId, productId: sale.productId, price: sale.salePrice, qty, mode });
+    } finally {
+      finishBuy();
+    }
   }
 
   return { buy };

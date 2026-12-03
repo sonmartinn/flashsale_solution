@@ -5,6 +5,7 @@ import { buyersKey, stockKey } from "../config/redis.js";
 import { FlashSale, Order, SALE_MODES, StockMovement, type SaleMode, type SaleStatus } from "../models/index.js";
 import { HttpError } from "../utils/http-error.js";
 import { normalizeObjectId } from "../utils/object-id.js";
+import { createSaleOperationGate, type SaleOperationGate } from "./sale-operation-gate.js";
 
 const SALE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -66,6 +67,7 @@ export interface SaleAdminService {
 
 export interface SaleAdminDeps {
   redis: Redis;
+  saleOperations?: SaleOperationGate;
   /**
    * Gọi sau mỗi lần reset thành công. Phase 1 để trống (CLI không chạm được cache của server đang chạy);
    * Phase 2 truyền saleCache.invalidate.
@@ -74,7 +76,11 @@ export interface SaleAdminDeps {
 }
 
 /** Factory thay cho hook cấp module: CLI và route Phase 2 mỗi bên truyền seam của riêng mình. */
-export function createSaleAdminService({ redis, onSaleReset = () => {} }: SaleAdminDeps): SaleAdminService {
+export function createSaleAdminService({
+  redis,
+  saleOperations = createSaleOperationGate(),
+  onSaleReset = () => {},
+}: SaleAdminDeps): SaleAdminService {
   async function resetSale(rawSaleId: string, opts: ResetOptions = {}): Promise<ResetResult> {
     const saleId = normalizeObjectId(rawSaleId);
     if (saleId === null) throw new HttpError(400, "Mã đợt sale không hợp lệ", "INVALID_ID");
@@ -89,6 +95,10 @@ export function createSaleAdminService({ redis, onSaleReset = () => {} }: SaleAd
       throw new HttpError(400, "totalQty phải là số nguyên từ 1 đến 1000000", "VALIDATION_ERROR");
     }
 
+    return saleOperations.runReset(saleId, () => reset(saleId, opts));
+  }
+
+  async function reset(saleId: string, opts: ResetOptions): Promise<ResetResult> {
     const sale = await FlashSale.findById(saleId, { totalQty: 1, mode: 1 }).lean();
     if (sale === null) throw new HttpError(404, "Không tìm thấy đợt sale", "NOT_FOUND");
     const totalQty = opts.totalQty ?? sale.totalQty;

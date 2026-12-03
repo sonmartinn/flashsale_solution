@@ -19,7 +19,7 @@ const FAILURES: Record<Exclude<BuyResult["kind"], "ok">, HttpError> = {
  * POST /api/sales/:id/buy?mode=v0|v1|v2, body { "qty": 1 }.
  * Thứ tự kiểm tra (D-01), dừng ở lỗi đầu tiên, mọi kiểm tra chạy TRƯỚC khi chạm kho:
  * 401 chưa đăng nhập -> 400 INVALID_MODE -> 400 VALIDATION_ERROR (qty) -> 400 INVALID_ID
- * -> (service) 404 NOT_FOUND -> 400 SALE_NOT_ACTIVE -> bước trừ kho của mode.
+ * -> (service) 409 SALE_RESETTING -> 404 NOT_FOUND -> 400 SALE_NOT_ACTIVE -> bước trừ kho của mode.
  * Express 5 tự chuyển lỗi async tới middleware lỗi, không cần try/catch.
  */
 export function createSaleController(deps: { purchase: PurchaseService; catalog: CatalogService }): {

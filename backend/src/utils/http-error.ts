@@ -19,6 +19,7 @@ export type ErrorCode =
   | "SOLD_OUT"
   | "ALREADY_BOUGHT"
   | "SALE_NOT_ACTIVE"
+  | "SALE_RESETTING"
   | "STOCK_NOT_LOADED"
   | "INVALID_MODE";
 

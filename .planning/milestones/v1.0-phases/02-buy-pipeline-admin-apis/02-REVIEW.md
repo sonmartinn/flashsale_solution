@@ -1,58 +1,71 @@
 ---
 phase: 02-buy-pipeline-admin-apis
-reviewed: 2026-11-12T04:13:18Z
+reviewed: 2026-12-03T10:48:59Z
 depth: standard
-files_reviewed: 39
+files_reviewed: 10
 files_reviewed_list:
-  - .gitattributes
-  - .gitignore
-  - AGENTS.md
-  - backend/scripts/cli-args.ts
+  - README.md
   - backend/scripts/reset.ts
-  - backend/src/controllers/admin.controller.ts
+  - backend/src/controllers/sale.controller.ts
+  - backend/src/routes/index.ts
+  - backend/src/services/purchase.service.ts
   - backend/src/services/sale-admin.service.ts
-  - backend/test/cli-args.test.ts
+  - backend/src/services/sale-operation-gate.ts
+  - backend/src/utils/http-error.ts
+  - backend/test/sale-reset-race.test.ts
   - backend/test/integration/admin.test.ts
-  - backend/test/integration/harness-support.test.ts
-  - loadtest/lib/admin.ts
-  - loadtest/lib/autocannon-phase.ts
-  - loadtest/lib/classify.ts
-  - loadtest/lib/config.ts
-  - loadtest/lib/csv.ts
-  - loadtest/lib/env-info.ts
-  - loadtest/lib/histogram.ts
-  - loadtest/lib/http.ts
-  - loadtest/lib/ids.ts
-  - loadtest/lib/ports.ts
-  - loadtest/lib/preflight.ts
-  - loadtest/lib/reconcile.ts
-  - loadtest/lib/session.ts
-  - loadtest/lib/types.ts
-  - loadtest/lib/verdict.ts
-  - loadtest/package.json
-  - loadtest/scenarios/e1-correctness.ts
-  - loadtest/scenarios/e2-performance.ts
-  - loadtest/scenarios/e3-duplicate.ts
-  - loadtest/test/checks.test.ts
-  - loadtest/test/classify.test.ts
-  - loadtest/test/config.test.ts
-  - loadtest/test/csv.test.ts
-  - loadtest/test/env-info.test.ts
-  - loadtest/test/histogram.test.ts
-  - loadtest/test/ids.test.ts
-  - loadtest/test/ports.test.ts
-  - loadtest/test/verdict.test.ts
-  - loadtest/tsconfig.json
 findings:
   critical: 0
-  warning: 3
+  warning: 2
   info: 0
-  total: 3
+  total: 2
   necessity: 0
 status: issues_found
 ---
 
 # Phase 02: Code Review Report
+
+**Reviewed:** 2026-12-03T10:48:59Z
+
+**Depth:** standard
+
+**Files Reviewed:** 10
+
+**Status:** issues_found
+
+## Summary
+
+Rà soát lại Phase 02 sau PR #3, trên phần mã và hướng dẫn reset thay đổi giữa `origin/main` (`7461920`) và `HEAD` (`ccc155c`), bao gồm cập nhật chưa commit ở `backend/test/integration/admin.test.ts`. Có 0 BLOCKER và 2 WARNING, gồm WR-06 còn mở và WR-08 mới. WR-07 về giới hạn cổng E1 nằm ngoài lần rà soát này. Ba rủi ro WR-01, WR-02 và WR-04 đã được chấp nhận trong UAT. Đã đọc rubric necessity và ghi nhận 0 phát hiện thuộc nhóm này.
+
+WR-03 đã được khắc phục trong phạm vi một backend dùng một phiên bản ứng dụng API. Router truyền cùng một cổng điều phối cho hai service (`backend/src/routes/index.ts:21-26`). Endpoint mua và service reset chuẩn hóa ObjectId trước khi vào cổng (`backend/src/controllers/sale.controller.ts:66-69`, `backend/src/services/sale-admin.service.ts:84-98`). Cổng chặn lượt mua mới và reset trùng trước khi chờ các lượt mua đang xử lý (`backend/src/services/sale-operation-gate.ts:18-51`). Lượt mua giữ chỗ từ bước đọc cache đến khi ghi đơn, bù kho và ghi nhật ký kết thúc (`backend/src/services/purchase.service.ts:163-189,227-246`). Reset thành công xóa cache trước khi cổng mở lại. Khi dùng CLI, README và thông báo lệnh yêu cầu dừng backend (`README.md:61-65`, `backend/scripts/reset.ts:13-16,52-59`).
+
+Kết quả do tiến trình điều phối cung cấp gồm 179/179 kiểm thử đơn vị, 205/205 kiểm thử tích hợp, typecheck cả ba gói và build backend/frontend đạt. Năm ca tích hợp WR-03 trên MongoDB và Redis thật giữ lượt mua tại bước ghi đơn ở cả ba mode, hoặc giữ nhánh E11000 khi ghi nhật ký hoàn kho ở V1/V2 (`backend/test/integration/admin.test.ts:370-480`).
+
+## Narrative Findings (AI reviewer)
+
+## Warnings
+
+### WR-06: Reset lỗi ở bước cuối để cache giữ trạng thái cũ dù dữ liệu đợt sale đã đổi
+
+**Classification:** WARNING
+
+**File:** `C:/Dữ liệu của ổ D/Vo Chep Bai/CSDL phi quan he/flashsale/backend/src/services/sale-admin.service.ts:112-140`
+
+**Issue:** Reset vẫn chỉ gọi `onSaleReset` sau khi tất cả bước ghi thành công. Nếu một đợt `ended` đã có trong cache và lần ghi nhật ký lỗi sau khi đổi trạng thái MongoDB và nạp lại Redis, API trả 500 rồi cổng mở lại. Đường mua tiếp tục thấy `ended` trong cache không TTL dù API stats đọc trạng thái `active` từ MongoDB. Ca reset lỗi hiện dùng đợt đang active nên kiểm tra được cổng mở lại nhưng chưa phân biệt được hai trạng thái (`backend/test/sale-reset-race.test.ts:283-295`).
+
+**Fix:** Đặt invalidate vào `finally` bao quanh phần ghi reset, ngay sau bước đọc và kiểm tra đợt sale. Giữ lỗi gốc và xóa cache trước khi nhả cổng. Kiểm thử với đợt `ended` đã được cache và lỗi tại bước ghi nhật ký reset.
+
+### WR-08: Reset vẫn có thể chạy sau khi yêu cầu hết hạn trong lúc chờ lượt mua cũ
+
+**Classification:** WARNING
+
+**File:** `C:/Dữ liệu của ổ D/Vo Chep Bai/CSDL phi quan he/flashsale/backend/src/services/sale-operation-gate.ts:41-51`, `backend/src/controllers/admin.controller.ts:73-78`
+
+**Issue:** Cổng chờ các lượt mua cũ mà thiếu hạn chờ và tín hiệu đóng kết nối HTTP. Bộ đo tự hủy yêu cầu sau 10 giây (`loadtest/lib/admin.ts:9,127-136`). Nếu một lượt mua vẫn đang đợi MongoDB hoặc Redis khi hết hạn đó, yêu cầu khôi phục cấu hình gốc trong `closeSession` nhận 409 trong lúc reset đầu còn giữ cổng. Khi lượt mua kết thúc, reset đầu vẫn chạy và có thể xóa đơn, đặt mode hoặc tổng kho thí nghiệm sau khi phiên đã báo lỗi (`loadtest/lib/session.ts:80-86,92-103`). Trong trường hợp Redis đã kết nối nhưng ngừng trả lời, cấu hình `connectTimeout` và `maxRetriesPerRequest` không giới hạn thời gian chờ phản hồi trên socket đang mở (`backend/src/config/redis.ts:13-18,41-44`). Cả reset trùng lẫn lượt mua mới có thể tiếp tục gặp 409 trong thời gian đó.
+
+**Fix:** Đặt hạn riêng cho giai đoạn chờ trước khi ghi, ngắn hơn hạn của bộ đo, và hủy lần chờ khi phản hồi HTTP đóng. Nếu hết hạn hoặc bị hủy ở giai đoạn này, bỏ trạng thái reset và giữ bộ đếm của các lượt mua còn chạy để lần reset tiếp theo vẫn chờ đủ. Kiểm tra tín hiệu lần cuối trước bước ghi đầu tiên. Sau khi đã bắt đầu ghi, giữ cổng tới khi các thao tác reset kết thúc. Kiểm thử bằng cách giữ một lượt mua, cho yêu cầu reset hết hạn trong lúc chờ, rồi xác nhận yêu cầu cũ không ghi gì khi lượt mua được nhả.
+
+## Lịch sử rà soát ngày 12-11-2026
 
 **Reviewed:** 2026-11-12T04:13:18Z
 
@@ -62,7 +75,7 @@ status: issues_found
 
 **Status:** issues_found
 
-## Summary
+### Tóm tắt đợt rà soát trước
 
 Rà soát nguồn theo `docs/SPECS.md`, đối chiếu PLAN/SUMMARY/CONTEXT, review và disposition cũ, UAT, PROJECT và STATE. Có ba WARNING: một vấn đề cũ WR-03 và hai vấn đề lần đầu được ghi trong báo cáo Phase 02 là WR-06/WR-07. Hai vấn đề sau đã được phát hiện trong review Phase 01 tại commit `e382cbb`; lần này kiểm tra lại các dòng nguồn liên quan, không coi chúng là hai regression mới.
 
@@ -74,11 +87,9 @@ Review Phase 01 tại `e382cbb` đã đọc tập 66 file bao trùm phạm vi hi
 
 Đã đọc rubric necessity; không có phát hiện necessity được giữ lại.
 
-## Narrative Findings (AI reviewer)
+### Các cảnh báo đã ghi nhận
 
-## Warnings
-
-### WR-03: Reset and refunds are not fenced against in-flight buys, so a reset can start the next run already oversold
+#### WR-03: Reset and refunds are not fenced against in-flight buys, so a reset can start the next run already oversold
 
 **Classification:** WARNING
 
@@ -88,7 +99,7 @@ Review Phase 01 tại `e382cbb` đã đọc tập 66 file bao trùm phạm vi hi
 
 **Fix:** Đồng bộ reset với đường mua theo từng sale: khi reset bắt đầu, ngăn lượt mua mới và từ chối hoặc đợi các lượt đang xử lý kết thúc trước khi ghi dữ liệu; giải phóng trạng thái trong `finally`. Nếu giữ giới hạn vận hành chỉ reset khi không có lượt mua, phải có cách xác nhận server đã hết lượt đang xử lý, đặc biệt sau timeout. Kiểm tra bằng lượt mua được giữ tại bước ghi đơn/bù kho rồi gọi reset; không cần chạy phép đo tải.
 
-### WR-06: Reset lỗi ở bước cuối để cache giữ trạng thái cũ dù dữ liệu đợt sale đã đổi
+#### WR-06: Reset lỗi ở bước cuối để cache giữ trạng thái cũ dù dữ liệu đợt sale đã đổi
 
 **Classification:** WARNING
 
@@ -98,7 +109,7 @@ Review Phase 01 tại `e382cbb` đã đọc tập 66 file bao trùm phạm vi hi
 
 **Fix:** Bảo đảm invalidate sau khi đã bắt đầu thao tác có thể thay đổi FlashSale, kể cả khi bước ghi hoặc bước sau báo lỗi; có thể dùng `try/finally` bao quanh các bước ghi. Giữ nguyên việc trả lỗi reset cho caller và yêu cầu reset khi server không còn lượt mua. Thêm ca làm `StockMovement.create` thất bại sau cập nhật, rồi xác nhận lần mua tiếp theo đọc lại sale hiện tại.
 
-### WR-07: E1 nhận số user lớn hơn ngân sách cổng nên luôn chờ rồi INVALID trước khi bắn
+#### WR-07: E1 nhận số user lớn hơn ngân sách cổng nên luôn chờ rồi INVALID trước khi bắn
 
 **Classification:** WARNING
 
@@ -108,7 +119,7 @@ Review Phase 01 tại `e382cbb` đã đọc tập 66 file bao trùm phạm vi hi
 
 **Fix:** Dùng chung giới hạn ngân sách cho parser E1 và từ chối `users > PORT_BUDGET` trước `openSession`; guard cũng nên báo ngay khi `planned > budget`. Nếu cần hỗ trợ mức lớn hơn, cho phép ngân sách cấu hình nhất quán thay vì chờ một điều kiện không thể đạt. Kiểm tra biên 10000/10001 và guard bằng đồng hồ giả, không bắn tải.
 
-## Dấu vết các phát hiện trước
+### Dấu vết các phát hiện trước
 
 Giữ nguyên ID/tiêu đề WR-03; dành WR-01/WR-02/WR-04 cho các rủi ro đã chấp nhận. Không sửa `02-REVIEW-DISPOSITION.md` trong lần review này; các dòng `open` cũ của file đó cần được đọc cùng UAT/PROJECT/STATE mới hơn.
 

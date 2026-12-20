@@ -8,9 +8,17 @@ import { getSaleStats, resetSale } from "../services/admin.ts";
 import { ApiError } from "../services/api.ts";
 import { getActiveSales, getSale } from "../services/catalog.ts";
 import { createSingleFlight } from "../services/sale-state.ts";
+import type { SaleDto } from "../services/types.ts";
 
-function SalePicker({ initial, select }: { initial: string | null; select: (saleId: string) => void }) {
+const modeLabel: Record<SaleMode, string> = {
+  v0: "V0 – ngây thơ: đọc rồi ghi, có thể bán quá (dùng để đối chứng)",
+  v1: "V1 – MongoDB nguyên tử: findOneAndUpdate có điều kiện tồn kho",
+  v2: "V2 – Redis + Lua: trừ tồn và ghi người mua trong một script",
+};
+
+function SalePicker({ initial, current, sales, select }: { initial: string | null; current?: string; sales: SaleDto[]; select: (saleId: string) => void }) {
   const [error, setError] = useState(initial !== null && !readSaleId(initial));
+  const listed = sales.some(sale => sale.id === current);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,15 +28,27 @@ function SalePicker({ initial, select }: { initial: string | null; select: (sale
     if (id) select(id);
   }
 
-  return <form className="admin-picker" onSubmit={submit}>
-    <div className="auth-field">
-      <label htmlFor="admin-sale-id">Mã đợt sale</label>
-      <input id="admin-sale-id" name="saleId" defaultValue={initial ?? ""} autoComplete="off" spellCheck={false}
-        aria-invalid={error || undefined} aria-describedby={error ? "admin-sale-id-error" : undefined} />
-      {error && <p id="admin-sale-id-error" className="field__error" role="alert">Nhập mã đợt sale gồm 24 ký tự hệ thập lục phân.</p>}
-    </div>
-    <button className="btn btn--primary" type="submit">Xem số liệu</button>
-  </form>;
+  return <div className="admin-pick">
+    {sales.length > 0 && <div className="auth-field admin-select">
+      <label htmlFor="admin-sale-select">Đợt sale đang mở</label>
+      <select id="admin-sale-select" value={listed ? current : ""} onChange={event => { if (event.currentTarget.value) select(event.currentTarget.value); }}>
+        {!listed && <option value="">Chọn đợt sale…</option>}
+        {sales.map(sale => <option key={sale.id} value={sale.id}>{sale.product.name} · {sale.mode.toUpperCase()} · mã …{sale.id.slice(-6)}</option>)}
+      </select>
+    </div>}
+    <details className="admin-manual" open={sales.length === 0 || error || (current !== undefined && !listed) || undefined}>
+      <summary>Nhập mã đợt sale khác</summary>
+      <form className="admin-picker" onSubmit={submit}>
+        <div className="auth-field">
+          <label htmlFor="admin-sale-id">Mã đợt sale (24 ký tự)</label>
+          <input id="admin-sale-id" name="saleId" defaultValue={initial ?? ""} autoComplete="off" spellCheck={false}
+            aria-invalid={error || undefined} aria-describedby={error ? "admin-sale-id-error" : undefined} />
+          {error && <p id="admin-sale-id-error" className="field__error" role="alert">Nhập mã đợt sale gồm 24 ký tự hệ thập lục phân.</p>}
+        </div>
+        <button className="btn btn--primary" type="submit">Xem số liệu</button>
+      </form>
+    </details>
+  </div>;
 }
 
 const number = new Intl.NumberFormat("vi-VN");
@@ -57,8 +77,13 @@ function StatsView({ stats }: { stats: SaleStats }) {
         <dd><span className={`admin-sync${stats.mode === "v2" && stats.redisInSync === false ? " stock--negative" : ""}`}>{sync}</span></dd>
       </div>
     </dl>
-    {stats.mode === "v2" && <p className="admin-note">Đối chiếu số tồn và số người mua tại thời điểm đọc.</p>}
-    <Link className="admin-sale-link" to={`/sales/${stats.saleId}`}>Mở trang đợt sale</Link>
+    {stats.mode === "v2" && <p className="admin-note admin-explain">
+      Ở V2, tồn kho được trừ trong Redis bằng script Lua. Trường tồn trong MongoDB giữ số ban đầu và không được dùng khi bán,
+      nên “Tồn MongoDB” và “Tồn Redis” lệch nhau là đúng thiết kế. MongoDB vẫn là nguồn sự thật của đơn hàng; ô “Đối chiếu” so
+      số tồn và số người mua trong Redis với số đơn thành công tại thời điểm đọc.
+    </p>}
+    {stats.mode !== "v2" && <p className="admin-note admin-explain">Ở {stats.mode.toUpperCase()}, tồn kho nằm trong MongoDB; Redis không tham gia nên “Tồn Redis” có thể là “Chưa nạp”.</p>}
+    <Link className="btn btn--secondary admin-sale-link" to={`/sales/${stats.saleId}`}>Mở trang đợt sale →</Link>
   </>;
 }
 
@@ -184,13 +209,14 @@ function SaleMonitor({ id }: { id: string }) {
       <div className="admin-actions">
         <div className="auth-field">
           <label htmlFor="reset-mode">Chế độ sau reset</label>
-          <select id="reset-mode" value={mode} disabled={resetting || Boolean(confirmation)} onChange={event => setChoice(saleModes.find(value => value === event.currentTarget.value))}>
+          <select id="reset-mode" aria-describedby="reset-mode-help" value={mode} disabled={resetting || Boolean(confirmation)} onChange={event => setChoice(saleModes.find(value => value === event.currentTarget.value))}>
             {saleModes.map(value => <option key={value} value={value}>{value.toUpperCase()}</option>)}
           </select>
         </div>
         <button ref={opener} type="button" className="btn btn--secondary" aria-expanded={Boolean(confirmation)} aria-controls="reset-confirmation"
           disabled={resetting || Boolean(readError)} onClick={() => setConfirmation(mode)}>Reset đợt sale</button>
       </div>
+      <p className="admin-note" id="reset-mode-help">{modeLabel[mode]}</p>
       <div id="reset-confirmation" hidden={!confirmation} onKeyDown={event => { if (event.key === "Escape") dismiss(); }}>
         <p>Reset sẽ xóa đơn và lịch sử thay đổi tồn kho của đợt sale này, khôi phục tồn kho và mở lại đợt sale trong 7 ngày ở chế độ {confirmation?.toUpperCase()}. Chỉ reset giữa các lượt mua hoặc bắn tải.</p>
         <div className="admin-actions">
@@ -206,26 +232,26 @@ function SaleMonitor({ id }: { id: string }) {
 function AdminSelection() {
   const [params, setParams] = useSearchParams();
   const raw = params.get("saleId");
-  const [activeSale, setActiveSale] = useState<{ id?: string; failed?: boolean }>();
+  const [activeSale, setActiveSale] = useState<{ id?: string; sales: SaleDto[]; failed?: boolean }>();
   const [retry, setRetry] = useState(0);
 
+  // Luôn đọc danh sách đợt đang mở để làm ô chọn; khi URL chưa có saleId thì theo dõi đợt đầu tiên.
   useEffect(() => {
-    if (raw !== null) return;
     const controller = new AbortController();
     void getActiveSales(controller.signal).then(({ sales }) => {
-      if (!controller.signal.aborted) setActiveSale({ id: sales[0]?.id });
+      if (!controller.signal.aborted) setActiveSale({ id: sales[0]?.id, sales: Array.isArray(sales) ? sales : [] });
     }).catch(() => {
-      if (!controller.signal.aborted) setActiveSale({ failed: true });
+      if (!controller.signal.aborted) setActiveSale({ sales: [], failed: true });
     });
     return () => controller.abort();
-  }, [raw, retry]);
+  }, [retry]);
 
   const id = raw === null ? activeSale?.id : readSaleId(raw);
   return <main id="top">
     <section className="task-screen" aria-labelledby="admin-heading">
       <div className="wrap admin-wrap">
         <h1 id="admin-heading">Theo dõi đợt sale</h1>
-        <SalePicker key={raw === null ? "active" : `sale:${raw}`} initial={raw} select={selected => setParams({ saleId: selected })} />
+        <SalePicker key={raw === null ? "active" : `sale:${raw}`} initial={raw} current={id} sales={activeSale?.sales ?? []} select={selected => setParams({ saleId: selected })} />
         {id && <SaleMonitor key={id} id={id} />}
         {raw === null && !activeSale && <p role="status">Đang đọc đợt sale…</p>}
         {raw === null && activeSale?.failed && <ErrorPanel message="Không đọc được danh sách đợt sale." retry={() => { setActiveSale(undefined); setRetry(value => value + 1); }} />}

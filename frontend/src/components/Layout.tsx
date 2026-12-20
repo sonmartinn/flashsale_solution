@@ -1,6 +1,6 @@
-import { useEffect, useRef, type PropsWithChildren, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
-import { currency } from "../services/catalog.ts";
+import { currency, getActiveSales } from "../services/catalog.ts";
 import { stockLabel } from "../services/sale-state.ts";
 import type { SaleDto } from "../services/types.ts";
 
@@ -36,6 +36,16 @@ export function Layout({ children, sessionLinks, profile }: PropsWithChildren<{ 
   const location = useLocation();
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [saleHref, setSaleHref] = useState("/");
+  // Nút "Đợt sale" dẫn thẳng tới đợt đang mở; đọc một lần khi mở ứng dụng, lỗi thì giữ trang chủ.
+  useEffect(() => {
+    const controller = new AbortController();
+    getActiveSales(controller.signal).then(({ sales }) => {
+      const id = Array.isArray(sales) ? sales[0]?.id : undefined;
+      if (!controller.signal.aborted && typeof id === "string") setSaleHref(`/sales/${encodeURIComponent(id)}`);
+    }).catch(() => { /* Giữ liên kết về trang chủ. */ });
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     // Kit gắn menu một lần trên header sống xuyên các route.
     void kit("system.js");
@@ -76,7 +86,7 @@ export function Layout({ children, sessionLinks, profile }: PropsWithChildren<{ 
           <div className="nav__item"><Link className="nav__link" to="/orders" aria-current={location.pathname === "/orders" ? "page" : undefined}>Đơn của tôi</Link></div>
           {sessionLinks}
         </nav>
-        <div className="nav__actions">{profile}<Link className="btn btn--primary" to="/">Đợt sale</Link></div>
+        <div className="nav__actions">{profile}<Link className="btn btn--primary" to={saleHref} aria-current={saleHref !== "/" && location.pathname === saleHref ? "page" : undefined}>Đợt sale</Link></div>
         <button ref={toggle} className="nav__toggle btn btn--secondary" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="Mở hoặc đóng menu">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>

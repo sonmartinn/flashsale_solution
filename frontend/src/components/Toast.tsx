@@ -36,7 +36,9 @@ export function ToastProvider({ children }: PropsWithChildren) {
       {toasts.map(toast => <div key={toast.id} className={`toast toast--${toast.tone}`}>
         <svg className="toast__icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
           <circle cx="10" cy="10" r="9" fill="currentColor" />
-          <path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          {toast.tone === "success"
+            ? <path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            : <path d="M10 9v5M10 6.2v.1" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />}
         </svg>
         <p className="toast__message">{toast.message}</p>
         <button type="button" className="toast__close" aria-label="Đóng thông báo" onClick={() => dismiss(toast.id)}>×</button>

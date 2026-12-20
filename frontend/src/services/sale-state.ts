@@ -47,6 +47,9 @@ export type PurchaseKind =
   | "success" | "sold-out" | "already-bought" | "not-active" | "stock-not-loaded"
   | "not-found" | "rejected" | "unauthorized" | "uncertain";
 
+/** Mã đơn hiển thị cho người dùng: 8 ký tự cuối của ObjectId, viết hoa. Mã đầy đủ vẫn nằm trong title. */
+export const shortOrderId = (orderId: string): string => `#${orderId.slice(-8).toUpperCase()}`;
+
 export const PURCHASE_COPY = {
   soldOut: "Sản phẩm đã hết hàng. Chọn Sản phẩm để xem các mặt hàng khác.",
   alreadyBought: "Bạn đã mua sản phẩm trong đợt sale này.",
@@ -55,10 +58,10 @@ export const PURCHASE_COPY = {
   notFound: "Không tìm thấy đợt sale.",
   expired: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   uncertain: "Chưa xác nhận được kết quả mua. Kiểm tra đơn của bạn trước khi mua lại.",
-  confirmed: (orderId: string) => `Đơn của bạn đã được ghi nhận. Mã đơn ${orderId}.`,
+  confirmed: (orderId: string) => `Đơn của bạn đã được ghi nhận. Mã đơn ${shortOrderId(orderId)}.`,
   cleared: "Chưa thấy đơn của bạn trong đợt sale này. Bạn có thể bấm Mua ngay nếu vẫn muốn mua.",
   checking: "Đang kiểm tra đơn của bạn…",
-  success: (orderId: string) => `Mua thành công. Mã đơn ${orderId}.`,
+  success: (orderId: string) => `Mua thành công! Mã đơn ${shortOrderId(orderId)}.`,
 } as const;
 
 interface ErrorLike { status?: unknown; code?: unknown; message?: unknown }

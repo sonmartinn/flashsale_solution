@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthProvider.tsx";
 import { loginPath } from "../services/auth.ts";
+import { useToast } from "./Toast.tsx";
 
 const roleLabel = { admin: "Quản trị viên", user: "Khách hàng" } as const;
 
@@ -19,6 +20,7 @@ export function ProfileMenu() {
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const toast = useToast();
 
   // Đổi route hoặc đổi phiên thì đóng bảng.
   useEffect(() => { setOpen(false); }, [pathname, hash, session]);
@@ -66,7 +68,7 @@ export function ProfileMenu() {
         <li><Link to="/orders" aria-current={pathname === "/orders" ? "page" : undefined}>Đơn của tôi</Link></li>
         {user.role === "admin" && <li><Link to="/admin" aria-current={pathname === "/admin" ? "page" : undefined}>Theo dõi đợt sale</Link></li>}
       </ul>
-      <button type="button" className="profile__signout" onClick={() => store.logout()}>Đăng xuất</button>
+      <button type="button" className="profile__signout" onClick={() => { store.logout(); toast("Đã đăng xuất.", "info"); }}>Đăng xuất</button>
     </div>
   </div>;
 }

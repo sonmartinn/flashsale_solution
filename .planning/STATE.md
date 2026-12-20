@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-02)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-20 — Completed quick task 261220-dxh: toast đăng nhập + menu profile
+Last activity: 2026-12-20 — Completed quick task 261220-ei3: sửa UI/UX sau rà soát
 
 ## Performance Metrics
 
@@ -87,6 +87,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 | 2 | Làm nổi bật giá và thông tin của sản phẩm đang sale theo phản hồi UAT Phase 04 | 2026-11-19 | 5ce06d1 | — |
 | 3 | Làm rõ liên kết Xem đơn của tôi trong phản hồi trang sale theo UAT Phase 04 | 2026-11-19 | fb68afd | — |
 | 261220-dxh | Toast đăng nhập thành công và menu profile trên header | 2026-12-20 | 043d6d8 | [261220-dxh-toast-dang-nhap-thanh-cong-va-menu-profi](./quick/261220-dxh-toast-dang-nhap-thanh-cong-va-menu-profi/) |
+| 261220-ei3 | Sửa UI/UX sau rà soát giao diện (admin, trang sale, header, thẻ sản phẩm, khoảng trống, toast) | 2026-12-20 | 7913418 | [261220-ei3-sua-ui-ux-sau-review-toast-admin-chon-do](./quick/261220-ei3-sua-ui-ux-sau-review-toast-admin-chon-do/) |
 | 4 | Dùng chữ xanh gạch chân cho liên kết Xem đơn của tôi trong phản hồi trang sale | 2026-11-19 | 0662ea4 | — |
 | 261202-os4 | Đối chiếu hồ sơ trước khi đóng milestone | 2026-12-02 | 5900b73 | [261202-os4-reconcile-milestone-close-records](./quick/261202-os4-reconcile-milestone-close-records/) |
 

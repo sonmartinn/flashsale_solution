@@ -32,7 +32,7 @@ export function usePageKit(ready: boolean) {
   return root;
 }
 
-export function Layout({ children, sessionLinks }: PropsWithChildren<{ sessionLinks?: ReactNode }>) {
+export function Layout({ children, sessionLinks, profile }: PropsWithChildren<{ sessionLinks?: ReactNode; profile?: ReactNode }>) {
   const location = useLocation();
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -76,7 +76,7 @@ export function Layout({ children, sessionLinks }: PropsWithChildren<{ sessionLi
           <div className="nav__item"><Link className="nav__link" to="/orders" aria-current={location.pathname === "/orders" ? "page" : undefined}>Đơn của tôi</Link></div>
           {sessionLinks}
         </nav>
-        <div className="nav__actions"><Link className="btn btn--primary" to="/">Đợt sale</Link></div>
+        <div className="nav__actions">{profile}<Link className="btn btn--primary" to="/">Đợt sale</Link></div>
         <button ref={toggle} className="nav__toggle btn btn--secondary" type="button" aria-expanded="false" aria-controls="main-menu" aria-label="Mở hoặc đóng menu">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>

@@ -135,7 +135,6 @@
 .product-attributes :is(dt, dd) { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .catalog-refresh { align-self: flex-start; }
 .hero--product .hero__stage img { object-position: center; }
-.nav-signout { border: 0; background: none; font: inherit; cursor: pointer; }
 .task-screen { padding-block: clamp(var(--s-7), 9vw, var(--s-10)); }
 /* Kit cố định main > section đúng một màn hình từ 1280px: danh sách đơn dài (tối đa 100) đè lên footer.
    Màn hình tác vụ (D-04) giữ tối thiểu một màn hình nhưng giãn theo nội dung ở mọi bề rộng. */
@@ -262,3 +261,70 @@ main#top > section.sale-specs { height: auto; min-height: 0; }
   .sale-offer .btn { width: 100%; }
   .sale-actions { width: 100%; }
 }
+
+/* Menu hồ sơ trên header (quick 261220-dxh). */
+.profile { position: relative; display: flex; align-items: center; }
+.profile-login { display: inline-flex; align-items: center; height: 44px; }
+.profile__trigger {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-2) 0 4px;
+  font: inherit; font-size: 15px; color: var(--ink); background: none; border: 1px solid var(--line);
+  border-radius: 999px; cursor: pointer;
+}
+.profile__trigger:hover, .profile.is-open .profile__trigger { background: var(--p-surface); }
+.profile__trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profile__avatar {
+  display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%;
+  color: var(--p-accent-ink); background: var(--p-accent); font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+}
+.profile__avatar--lg { width: 48px; height: 48px; font-size: 17px; }
+.profile__name { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile__chev { opacity: .6; transition: transform var(--dur, .2s) var(--ease, ease); }
+.profile.is-open .profile__chev { transform: rotate(180deg); }
+.profile__panel {
+  position: absolute; top: calc(100% + var(--s-2)); right: 0; z-index: 60; width: min(20rem, calc(100vw - 2 * var(--s-4)));
+  display: grid; gap: var(--s-3); padding: var(--s-4); color: var(--p-ink); background: var(--p-bg);
+  border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 12px 32px rgb(0 0 0 / .14);
+}
+.profile__panel[hidden] { display: none; }
+.profile__head { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+.profile__who { display: grid; gap: 2px; min-width: 0; }
+.profile__who p { margin: 0; overflow-wrap: anywhere; }
+.profile__fullname { font-weight: 500; }
+.profile__email { color: var(--p-muted); font-size: var(--t-small); }
+.profile__role {
+  width: fit-content; margin-top: var(--s-1); padding: 2px var(--s-2); border-radius: var(--r-sm);
+  font-size: 12px; font-weight: 500; color: var(--p-ink); background: var(--p-surface);
+}
+.profile__role--admin { color: var(--p-accent); background: color-mix(in srgb, var(--p-accent) 12%, var(--p-bg)); }
+.profile__links { display: grid; margin: 0; padding: 0; list-style: none; }
+.profile__links a { display: flex; align-items: center; min-height: 44px; padding-inline: var(--s-2); border-radius: var(--r-sm); }
+.profile__links a:hover, .profile__links a[aria-current="page"] { background: var(--p-surface); }
+.profile__signout {
+  min-height: 44px; padding-inline: var(--s-2); font: inherit; text-align: left; color: #a32121;
+  background: none; border: 0; border-top: 1px solid var(--line); cursor: pointer;
+}
+.profile__signout:hover { text-decoration: underline; }
+/* Menu toàn màn hình trên mobile: bảng nằm trong luồng, rộng hết hàng. */
+.nav.is-open .profile { flex-direction: column; align-items: stretch; width: 100%; order: 1; }
+.nav.is-open .profile__panel { position: static; width: 100%; margin-top: var(--s-2); box-shadow: none; }
+.nav.is-open .profile-login { order: 1; justify-content: center; }
+
+/* Toast thông báo (quick 261220-dxh). */
+.toast-region {
+  position: fixed; top: calc(var(--nav-h, 72px) + var(--s-3)); right: var(--s-4); z-index: 100;
+  display: grid; gap: var(--s-2); width: min(24rem, calc(100vw - 2 * var(--s-4))); pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  color: var(--p-inv-ink); background: var(--p-inv-bg); border-radius: var(--r-sm);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .22); pointer-events: auto; animation: toast-in .24s ease-out;
+}
+.toast__icon { flex: none; color: #2f9e57; }
+.toast__message { flex: 1; margin: 0; font-size: var(--t-small); line-height: 1.45; }
+.toast__close {
+  flex: none; width: 32px; height: 32px; font-size: 20px; line-height: 1; color: inherit;
+  background: none; border: 0; border-radius: 50%; cursor: pointer; opacity: .7;
+}
+.toast__close:hover, .toast__close:focus-visible { opacity: 1; background: var(--p-inv-surface); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

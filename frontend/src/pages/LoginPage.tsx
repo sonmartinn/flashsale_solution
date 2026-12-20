@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useAuth } from "../auth/AuthProvider.tsx";
 import { usePageKit } from "../components/Layout.tsx";
+import { useToast } from "../components/Toast.tsx";
 import { ApiError } from "../services/api.ts";
 import { authenticate, safeReturnPath } from "../services/auth.ts";
 
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const [error, setError] = useState<Error>();
   const request = useRef<AbortController | null>(null);
   const root = usePageKit(!session);
+  const toast = useToast();
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -37,7 +39,13 @@ export default function LoginPage() {
         email: String(fields.get("email") ?? ""),
         password: String(fields.get("password") ?? ""),
       }, controller.signal);
-      if (!controller.signal.aborted && store.isCurrent(generation)) store.accept(next);
+      if (!controller.signal.aborted && store.isCurrent(generation)) {
+        store.accept(next);
+        const role = next.user.role === "admin" ? " (Quản trị viên)" : "";
+        toast(register
+          ? `Tạo tài khoản thành công. Xin chào ${next.user.name}!`
+          : `Đăng nhập thành công. Xin chào ${next.user.name}${role}!`);
+      }
     } catch (cause) {
       if (!controller.signal.aborted && store.isCurrent(generation)) {
         setError(cause instanceof ApiError && cause.status < 500 ? cause : new Error(networkFailure));

@@ -41,14 +41,25 @@ export default function HomePage() {
       <h2 id="products-h">Sản phẩm thời trang</h2>
       {error && <ErrorPanel message={`Dữ liệu đã cũ. ${error}`} retry={retry} disabled={loading} />}
       <p className="catalog-meta" role="status">{loading ? "Đang cập nhật…" : `Cập nhật lúc ${updatedAt?.toLocaleTimeString("vi-VN") ?? ""}`}</p>
-      {data.products.length === 0 ? <p>Chưa có sản phẩm.</p> : <div className="grid catalog-grid">{data.products.map(product => <article className="card product-card span-4" key={product.id} aria-labelledby={`product-${product.id}`}>
-        {product.images[0] && <img src={product.images[0]} alt={product.name} width="1200" height="900" loading="lazy" decoding="async" data-source="stand-in" data-subject="product" />}
-        <div className="product-info">
-          <h3 id={`product-${product.id}`}>{product.name}</h3>
-          <p className="product-price">{currency(product.price)}</p>
-          <dl className="product-attributes">{productAttributes(product.attributes).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {data.products.length === 0 ? <p>Chưa có sản phẩm.</p> : <div className="grid catalog-grid">{data.products.map(product => {
+        const onSale = data.sales.find(item => item.productId === product.id);
+        return <article className={onSale ? "card product-card product-card--sale span-4" : "card product-card span-4"} key={product.id} aria-labelledby={`product-${product.id}`}>
+        <div className="product-card__media">
+          {product.images[0] && <img src={product.images[0]} alt={product.name} width="1200" height="900" loading="lazy" decoding="async" data-source="stand-in" data-subject="product" />}
+          {onSale && <span className="product-badge">Đang sale</span>}
         </div>
-      </article>)}</div>}
+        <div className="product-info">
+          <h3 id={`product-${product.id}`}>{onSale
+            ? <Link className="product-card__link" to={`/sales/${encodeURIComponent(onSale.id)}`}>{product.name}</Link>
+            : product.name}</h3>
+          {onSale
+            ? <p className="product-price"><span className="product-price__sale">{currency(onSale.salePrice)}</span> <del className="product-price__original">{currency(product.price)}</del></p>
+            : <p className="product-price">{currency(product.price)}</p>}
+          <dl className="product-attributes">{productAttributes(product.attributes).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          {onSale && <p className="product-card__cta" aria-hidden="true">Xem đợt sale →</p>}
+        </div>
+      </article>;
+      })}</div>}
       <button className="btn btn--secondary catalog-refresh" disabled={loading} onClick={retry}>{loading ? "Đang cập nhật…" : "Làm mới dữ liệu"}</button>
     </div></section>}
     <section className="section statement" data-moment="word-highlight" aria-labelledby="limit-h"><div className="wrap">

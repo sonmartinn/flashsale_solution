@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "../auth/AuthProvider.tsx";
 import { ErrorPanel, SaleHero, usePageKit } from "../components/Layout.tsx";
+import { useToast } from "../components/Toast.tsx";
 import { usePolling } from "../hooks/usePolling.ts";
 import { ApiError } from "../services/api.ts";
 import { loginPath, StaleSessionError } from "../services/auth.ts";
 import { getProduct, getSale, productAttributes } from "../services/catalog.ts";
 import { findSaleOrder, listMyOrders } from "../services/orders.ts";
 import {
-  awaitingMembership, buyUnavailable, classifyPurchaseError, createSingleFlight, PURCHASE_COPY, remainingSeconds, resolvePurchase, saleEpoch,
+  awaitingMembership, buyUnavailable, classifyPurchaseError, createSingleFlight, PURCHASE_COPY, remainingSeconds, resolvePurchase, saleEpoch, shortOrderId,
   serverTime, synchronizeClock, type MembershipRecord, type PurchaseRecord, type ServerClock,
 } from "../services/sale-state.ts";
 import type { ProductDto, SaleDto } from "../services/types.ts";
@@ -64,6 +65,7 @@ const isMissingSale = (cause: unknown) => cause instanceof ApiError && ((cause.s
 function SaleDetail({ id }: { id: string }) {
   const { generation, session, store } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const returnTo = `/sales/${id}`;
   const stockReady = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -164,7 +166,7 @@ function SaleDetail({ id }: { id: string }) {
 
     const current = store.getSnapshot();
     if (!current.session) {
-      void navigate(loginPath(returnTo));
+      void navigate(loginPath(returnTo), { state: { reason: "buy" } });
       return;
     }
     const view = resolvePurchase({ generation: current.generation, epoch: sent.epoch }, purchase, membership);
@@ -185,6 +187,7 @@ function SaleDetail({ id }: { id: string }) {
         if (!active.current || !store.isCurrent(current.generation)) return;
         if (!order || typeof order.id !== "string") throw new ApiError(201, "Máy chủ trả đơn không hợp lệ.", "INVALID_RESPONSE");
         setPurchase(record({ kind: "success", message: PURCHASE_COPY.success(order.id), orderId: order.id }));
+        toast(`Mua thành công ${sent.sale.product.name}. Mã đơn ${shortOrderId(order.id)}.`);
         refreshStock(true);
       } catch (cause) {
         if (!active.current) return;
@@ -234,7 +237,7 @@ function SaleDetail({ id }: { id: string }) {
       <Countdown endAt={sale.endAt} seconds={remainingSeconds(sale.endAt, now)} />
       <div className="sale-actions">
         <button className="btn btn--primary" type="button" disabled={Boolean(unavailable)} onClick={buy}>
-          {pending ? "Đang mua…" : "Mua ngay"}
+          {pending ? "Đang mua…" : view.bought ? "Đã mua" : "Mua ngay"}
         </button>
         <button className="btn btn--secondary" type="button" disabled={refreshing || pending} onClick={refresh}>
           {refreshing ? "Đang đọc tồn kho…" : "Làm mới tồn kho"}

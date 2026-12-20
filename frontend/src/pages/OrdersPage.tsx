@@ -5,6 +5,7 @@ import { ErrorPanel, usePageKit } from "../components/Layout.tsx";
 import { StaleSessionError } from "../services/auth.ts";
 import { currency } from "../services/catalog.ts";
 import { listMyOrders, MY_ORDERS_LIMIT, orderStatusLabel } from "../services/orders.ts";
+import { shortOrderId } from "../services/sale-state.ts";
 import type { MyOrderDto } from "../services/types.ts";
 
 interface OrdersSnapshot { orders: MyOrderDto[]; updatedAt: Date }
@@ -62,8 +63,8 @@ function OrdersList() {
             <dl className="order__facts">
               <div><dt>Giá đã trả</dt><dd>{currency(order.price)}</dd></div>
               <div><dt>Thời điểm</dt><dd><time dateTime={order.createdAt}>{new Date(order.createdAt).toLocaleString("vi-VN")}</time></dd></div>
-              <div><dt>Trạng thái</dt><dd className={order.status === "success" ? "order__status" : "order__status order__status--cancelled"}>{orderStatusLabel(order.status)}</dd></div>
-              <div><dt>Mã đơn</dt><dd className="order__id">{order.id}</dd></div>
+              <div><dt>Trạng thái</dt><dd><span className={order.status === "success" ? "order__status order__status--success" : "order__status order__status--cancelled"}>{orderStatusLabel(order.status)}</span></dd></div>
+              <div><dt>Mã đơn</dt><dd className="order__id" title={order.id}>{shortOrderId(order.id)}</dd></div>
             </dl>
           </div>
           <Link className="btn btn--secondary order__link" to={`/sales/${encodeURIComponent(order.saleId)}`} aria-label={`Xem đợt sale của ${order.product.name}`}>Xem đợt sale</Link>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import { Navigate, useLocation, useSearchParams } from "react-router";
 import { useAuth } from "../auth/AuthProvider.tsx";
 import { usePageKit } from "../components/Layout.tsx";
+import { useToast } from "../components/Toast.tsx";
 import { ApiError } from "../services/api.ts";
 import { authenticate, safeReturnPath } from "../services/auth.ts";
 
@@ -10,12 +11,15 @@ const networkFailure = "Chưa hoàn tất được yêu cầu. Kiểm tra kết 
 export default function LoginPage() {
   const { session, expired, store } = useAuth();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const buyReason = (location.state as { reason?: unknown } | null)?.reason === "buy";
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
   const [register, setRegister] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error>();
   const request = useRef<AbortController | null>(null);
   const root = usePageKit(!session);
+  const toast = useToast();
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -37,7 +41,14 @@ export default function LoginPage() {
         email: String(fields.get("email") ?? ""),
         password: String(fields.get("password") ?? ""),
       }, controller.signal);
-      if (!controller.signal.aborted && store.isCurrent(generation)) store.accept(next);
+      if (!controller.signal.aborted && store.isCurrent(generation)) {
+        store.accept(next);
+        // Tài khoản admin mẫu tên là "Quản trị viên": không lặp lại nhãn vai trò.
+        const role = next.user.role === "admin" && next.user.name !== "Quản trị viên" ? " (Quản trị viên)" : "";
+        toast(register
+          ? `Tạo tài khoản thành công. Xin chào ${next.user.name}!`
+          : `Đăng nhập thành công. Xin chào ${next.user.name}${role}!`);
+      }
     } catch (cause) {
       if (!controller.signal.aborted && store.isCurrent(generation)) {
         setError(cause instanceof ApiError && cause.status < 500 ? cause : new Error(networkFailure));
@@ -52,11 +63,12 @@ export default function LoginPage() {
   const emailError = error instanceof ApiError && error.code === "EMAIL_TAKEN";
   const credentialsError = error instanceof ApiError && error.code === "INVALID_CREDENTIALS";
   return <main id="top" ref={root}>
-    <section className="task-screen" aria-labelledby="auth-heading">
+    <section className="task-screen auth-screen" aria-labelledby="auth-heading">
       <div className="wrap">
         <div className="auth-panel">
           <h1 id="auth-heading">{title}</h1>
           {expired && <p className="auth-notice" role="status">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</p>}
+          {!expired && buyReason && <p className="auth-notice" role="status">Đăng nhập để mua sản phẩm trong đợt sale. Sau khi đăng nhập, bạn sẽ quay lại trang sale.</p>}
           <form className="auth-form" aria-busy={pending} onSubmit={submit}>
             {register && <div className="auth-field">
               <label htmlFor="auth-name">Họ và tên</label>
